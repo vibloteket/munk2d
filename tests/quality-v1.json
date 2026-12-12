@@ -1,0 +1,18 @@
+{
+  "protocol": "quality-v1",
+  "release": "47e051689dcd747ad0cc329669d0768767279101",
+  "configs": [[1,10],[2,5],[2,10],[4,2],[4,5],[4,10],[1,1]],
+  "ordinary": {
+    "stack": {"depth":0.03,"tailDepth":0.007,"tailSpeed":0.025,"tailSpin":0.01,"position":0.05},
+    "pin": {"depth":0.02,"tailDepth":0.008,"tailSpeed":0.12,"tailSpin":0.1,"pin":0.008,"tailPin":0.001,"position":0.2},
+    "slide": {"depth":0.005,"tailDepth":0.005,"tailSpeed":0.001,"tailSpin":0.001,"position":0.04},
+    "impact": {"depth":0.07,"velocity":0.0001,"energy":0.0001,"momentum":0.00001}
+  },
+  "strict": {
+    "stack": {"depth":0.01,"tailDepth":0.006,"tailSpeed":0.00001,"tailSpin":0.00001,"position":0.04},
+    "pin": {"depth":0.007,"tailDepth":0.003,"tailSpeed":0.00001,"tailSpin":0.00001,"pin":0.002,"tailPin":0.000001,"position":0.16},
+    "slide": {"depth":0.0005,"tailDepth":0.0005,"tailSpeed":0.00001,"tailSpin":0.00001,"position":0.01},
+    "impact": {"depth":0.02,"velocity":0.0001,"energy":0.0001,"momentum":0.00001}
+  },
+  "frictionExcess":0.000001
+}
