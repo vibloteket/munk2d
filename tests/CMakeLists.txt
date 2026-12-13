@@ -211,3 +211,19 @@ foreach(test_name shape_owner_physics shape_owner_model owner_query_fastpath own
   add_test(NAME chipmunk_${test_name}_tests COMMAND chipmunk_${test_name}_tests)
   set_tests_properties(chipmunk_${test_name}_tests PROPERTIES TIMEOUT 300)
 endforeach()
+
+# Opt-in diagnostics for #42: strict checks expose known 2.4.1 failures.
+# See collision-oracle.md. Do not mark the entire suite WILL_FAIL.
+foreach(source test_collision_oracle circle_capsule_repro)
+  add_executable(${source} EXCLUDE_FROM_ALL ${source}.c)
+  target_include_directories(${source} PRIVATE ${chipmunk_SOURCE_DIR}/include)
+  target_link_libraries(${source} PRIVATE chipmunk_static)
+  if(ANDROID OR UNIX)
+    target_link_libraries(${source} PRIVATE m)
+  endif()
+  foreach(definition IN LISTS _contact_solver_defs)
+    if(definition MATCHES "^CP_(AVX2|WASM_SIMD|NEON)_CONTACT_SOLVER=")
+      target_compile_definitions(${source} PRIVATE "${definition}")
+    endif()
+  endforeach()
+endforeach()
