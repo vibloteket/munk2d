@@ -1,0 +1,21 @@
+FAIL solver=0 direct separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+FAIL solver=0 deferred separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+solver=0 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+FAIL solver=1 direct separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+FAIL solver=1 deferred separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+solver=1 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+exit=1
+Pymunk 7.4.0 Munk2D 2.4.1-47e051689dcd747ad0cc329669d0768767279101
+BASELINE selected solver 0
+FAIL BASELINE direct separate: BA and wildcard B got (1,2) n.y=-1
+FAIL BASELINE deferred separate: BA and wildcard B got (1,2) n.y=-1
+FAIL BASELINE two-point identity edit duplicates point 0: vy=-0.5 spin=0.5
+FAIL BASELINE active begin veto lost after copy and pickle: vy=0 instead of -1
+BASELINE checked decisions, hooks, transfer, lifetime, separation, contacts, restore
+AUTO selected solver 1
+FAIL AUTO direct separate: BA and wildcard B got (1,2) n.y=-1
+FAIL AUTO deferred separate: BA and wildcard B got (1,2) n.y=-1
+FAIL AUTO two-point identity edit duplicates point 0: vy=-0.5 spin=0.5
+FAIL AUTO active begin veto lost after copy and pickle: vy=0 instead of -1
+AUTO checked decisions, hooks, transfer, lifetime, separation, contacts, restore
+exit=1
