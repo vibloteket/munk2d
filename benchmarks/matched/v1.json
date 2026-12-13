@@ -1,0 +1,14 @@
+{
+  "id":"matched-v1", "munk":"47e051689dcd747ad0cc329669d0768767279101", "box":"178495ba35695aefe9c321e569d2277f06db3b90",
+  "frames":900, "hz":60, "tail":120, "rounds":5,
+  "munkStepsIterations":[[1,10],[2,5],[2,10],[4,2],[4,5],[4,10],[1,8],[2,4],[1,1]],
+  "boxSubsteps":[1,2,4],
+  "scenes":{
+    "stack":{"bodies":16,"side":1,"gravity":-10,"peak":0.03,"rest":0.007,"speed":0.025,"spin":0.01,"height":0.05},
+    "pile20":{"bodies":210,"side":1,"gravity":-10,"peak":0.03,"rest":0.007,"speed":0.025,"spin":0.01,"height":0.14},
+    "many4":{"bodies":220,"side":1,"gravity":-10,"peak":0.03,"rest":0.007,"speed":0.025,"spin":0.01,"height":0.07},
+    "friction8":{"bodies":36,"side":0.9,"gravity":-100,"peak":0.03,"rest":0.007,"speed":0.025,"spin":0.01,"height":0.056}
+  },
+  "strict":{"peak":0.01,"rest":0.006,"speed":0.00001,"spin":0.00001,"heightPerRow":0.005},
+  "precision":{"origin":1000000000,"speed":0.0024,"maxTravelFraction":0.01,"seconds":15}
+}
