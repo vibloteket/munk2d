@@ -59,14 +59,22 @@ static void emit(World *w,const char *name,double position,double velocity,doubl
  qualityIndex++;
 }
 static void destroy(World *w){for(int i=0;i<w->nj;i++){cpSpaceRemoveConstraint(w->space,w->joint[i]);cpConstraintFree(w->joint[i]);}for(int i=0;i<w->ns;i++){cpSpaceRemoveShape(w->space,w->shape[i]);cpShapeFree(w->shape[i]);}for(int i=0;i<w->nb;i++){cpSpaceRemoveBody(w->space,w->body[i]);cpBodyFree(w->body[i]);}cpSpaceFree(w->space);}
-static void stack(double s,double offset,int joints){World w;init(&w,s,-10);floorShape(&w,offset);for(int i=0;i<16;i++){cpBody *b=body(&w,1,cpMomentForBox(1,s,s),cpv(offset+(i%2)*1.1*s,offset+(0.6+(i/2)*1.02)*s));shape(&w,cpBoxShapeNew(b,s,s,0),0.8,0);if(joints&&i>=2){cpConstraint *j=cpSpaceAddConstraint(w.space,cpPinJointNew(w.body[i-2],b,cpvzero,cpvzero));w.joint[w.nj++]=j;}}
+static void stackBodies(World *w,double s,double offset,int joints){
+ for(int i=0;i<16;i++){cpBody *b=body(w,1,cpMomentForBox(1,s,s),cpv(offset+(i%2)*1.1*s,offset+(0.6+(i/2)*1.02)*s));shape(w,cpBoxShapeNew(b,s,s,0),0.8,0);if(joints&&i>=2){cpConstraint *j=cpSpaceAddConstraint(w->space,cpPinJointNew(w->body[i-2],b,cpvzero,cpvzero));w->joint[w->nj++]=j;}}
+}
+static void stack(double s,double offset,int joints){World w;init(&w,s,-10);floorShape(&w,offset);stackBodies(&w,s,offset,joints);
  run(&w,1800);double error=0;for(int i=0;i<w.nb;i++)error=max(error,fabs((w.body[i]->p.y-offset)/s-(0.5+(i/2)*(joints?1.02:1.0))));char name[100];snprintf(name,sizeof(name),"%s_offset_%.0e",joints?"joint_stack":"stack",offset);emit(&w,name,error,0,0,0);destroy(&w);}
 static void slide(double s){World w;init(&w,s,-10);floorShape(&w,0);double initial[8];for(int i=0;i<8;i++){initial[i]=(-24+6*i)*s;cpBody *b=body(&w,1,cpMomentForBox(1,s,s),cpv(initial[i],0.5*s));shape(&w,cpBoxShapeNew(b,s,s,0),0.5,0);cpBodySetVelocity(b,cpv(4*s,0));}run(&w,600);double error=0,speed=0;for(int i=0;i<8;i++){error=max(error,fabs((w.body[i]->p.x-initial[i])/s-1.6));speed=max(speed,cpvlength(w.body[i]->v)/s);}emit(&w,"friction_slide",error,speed,0,0);destroy(&w);}
+static void impactBodies(World *w,double s,double m1,double m2,double u1,double u2,double restitution){
+ for(int i=0;i<8;i++){cpBody *a=body(w,m1,cpMomentForCircle(m1,0,0.5*s,cpvzero),cpv(-s,i*3*s)),*b=body(w,m2,cpMomentForCircle(m2,0,0.5*s,cpvzero),cpv(s,i*3*s));shape(w,cpCircleShapeNew(a,0.5*s,cpvzero),0,restitution);shape(w,cpCircleShapeNew(b,0.5*s,cpvzero),0,1);cpBodySetVelocity(a,cpv(u1,0));cpBodySetVelocity(b,cpv(u2,0));}
+}
 static void impact(double s,double ratio,double boost,double restitution){World w;init(&w,s,0);double u1=boost+2*s,u2=boost-2*s,m1=1,m2=ratio,cm=(m1*u1+m2*u2)/(m1+m2);double e1=(m1*u1+m2*u2-m2*restitution*(u1-u2))/(m1+m2),e2=(m1*u1+m2*u2+m1*restitution*(u1-u2))/(m1+m2);double initialE=0.5*m1*(u1-cm)*(u1-cm)+0.5*m2*(u2-cm)*(u2-cm);
- for(int i=0;i<8;i++){cpBody *a=body(&w,m1,cpMomentForCircle(m1,0,0.5*s,cpvzero),cpv(-s,i*3*s)),*b=body(&w,m2,cpMomentForCircle(m2,0,0.5*s,cpvzero),cpv(s,i*3*s));shape(&w,cpCircleShapeNew(a,0.5*s,cpvzero),0,restitution);shape(&w,cpCircleShapeNew(b,0.5*s,cpvzero),0,1);cpBodySetVelocity(a,cpv(u1,0));cpBodySetVelocity(b,cpv(u2,0));}
+ impactBodies(&w,s,m1,m2,u1,u2,restitution);
  run(&w,180);double velocity=0,energy=0,momentum=0;for(int i=0;i<8;i++){double a=w.body[2*i]->v.x,b=w.body[2*i+1]->v.x;velocity=max(velocity,max(fabs(a-e1),fabs(b-e2))/s);double e=0.5*m1*(a-cm)*(a-cm)+0.5*m2*(b-cm)*(b-cm);energy=max(energy,fabs(e-restitution*restitution*initialE)/initialE);momentum=max(momentum,fabs(m1*(a-u1)+m2*(b-u2))/(2*s*(m1+m2)));}
  char name[120];snprintf(name,sizeof(name),"impact_mass_%.0e_boost_%.0e_e%.1f",ratio,boost,restitution);emit(&w,name,0,velocity,energy,momentum);destroy(&w);}
 static void runCases(void){for(int k=0;k<3;k++){double s=k==0?0.01:k==1?1:100;stack(s,0,0);stack(s,0,1);slide(s);impact(s,1,0,1);impact(s,1e6,0,1);impact(s,1,0,0.5);}stack(1,1e9,0);impact(1,1,1e8,1);impact(1,1,1e5,1);}
+
+#include "precision.h"
 
 static int sweep(void){
  const int configs[][2]={{1,10},{2,5},{2,10},{4,2},{4,5},{4,10},{1,1}};
@@ -87,6 +95,8 @@ static int sweep(void){
 }
 
 int main(int argc,char **argv){
+ if(argc==2 && !strcmp(argv[1],"--precision-short"))return precision(15);
+ if(argc==2 && !strcmp(argv[1],"--precision-long"))return precision(300);
  if(argc==2 && !strcmp(argv[1],"--equal-duration"))return sweep();
  if(argc!=1)return 2;
  const double steps[]={1.0/120,1.0/60,1.0/120,1.0/120};const int iterations[]={10,10,20,5};

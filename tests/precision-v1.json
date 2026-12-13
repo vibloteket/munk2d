@@ -1,0 +1,18 @@
+{
+  "protocol":"precision-v1", "hz":240, "iterations":10, "durations":[15,300],
+  "units":"lengths and seconds; angular velocity in radians per second",
+  "cases":{
+    "drift":[[1,0,0],[0.01,0,0],[100,0,0],[1,1e9,0],[1,1e9,0]],
+    "rotor":[[1,0,0],[0.01,0,0],[100,0,0],[1,1e6,0],[1,0,1e3]],
+    "impact":[[1,0,0],[0.01,0,0],[100,0,0],[1,1e9,0],[1,0,1e5],[1,0,1e8]],
+    "stack":[[1,0,0],[0.01,0,0],[100,0,0],[1,1e9,0]],
+    "pin":[[1,0,0]]
+  },
+  "limits":{
+    "drift":{"travelFraction":0.01,"velocity":1e-10},
+    "rotor":{"position":0.1,"energy":0.005,"pin":0.001,"velocity":0.025},
+    "impact":{"position":0.04,"velocity":0.0001,"energy":0.0001,"depth":0.02},
+    "stack":{"position":0.05,"depth":0.01,"restSpeed":0.00001,"restSpin":0.00001,"restDepth":0.006},
+    "pin":{"position":0.2,"depth":0.007,"restSpeed":0.00001,"restSpin":0.00001,"restDepth":0.003,"pin":0.002,"restPin":0.000001}
+  }
+}
