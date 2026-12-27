@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 2.4.2
+## 2.4.2 (released 2026-12-27)
 
 ### Fixed
 
