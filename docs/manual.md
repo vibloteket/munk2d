@@ -677,7 +677,9 @@ void cpBodySetCenterOfGravity(cpBody *body, cpVect cog)
 
 Location of the center of gravity in body local coordinates. The default value
 is `(0, 0)`, meaning the center of gravity is the same as the position of the
-body.
+body. Setting the center of gravity preserves the body's origin (as returned by
+`cpBodyGetPosition()`), angle, and velocities. The world-space center of gravity
+moves to the new local point.
 
 ```c
 cpVect cpBodyGetVelocity(const cpBody *body)

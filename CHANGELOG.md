@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+
+- `cpBodySetCenterOfGravity()` preserves the body's origin and angle. Previously,
+  changing the local offset could make the body jump on its next position update.
+  Callers that save and restore the position to prevent that jump no longer need to.
+
 ## 2.4.1 (released 2026-11-21)
 
 ### Changed
