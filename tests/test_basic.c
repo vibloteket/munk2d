@@ -94,6 +94,44 @@ test_cpbbsegmentquery(void)
 }
 
 static void
+test_center_of_gravity_preserves_origin(void)
+{
+  const cpFloat tolerance = CP_USE_DOUBLES ? 1e-9 : 1e-5;
+  const cpVect origin = cpv(12, 8);
+  const cpVect local_point = cpv(3, -9);
+  const cpVect offsets[] = {cpv(2, 3), cpv(-4, 1), cpvzero};
+  cpSpace *space = cpSpaceNew();
+  cpBody *bodies[] = {cpBodyNew(1, 1), cpBodyNewKinematic(), cpBodyNewStatic()};
+
+  for(size_t i = 0; i < sizeof(bodies)/sizeof(bodies[0]); ++i) {
+    cpBody *body = cpSpaceAddBody(space, bodies[i]);
+    cpBodySetAngle(body, 0.4);
+    cpBodySetPosition(body, origin);
+    cpVect world_point = cpBodyLocalToWorld(body, local_point);
+
+    for(size_t j = 0; j < sizeof(offsets)/sizeof(offsets[0]); ++j) {
+      cpBodySetCenterOfGravity(body, offsets[j]);
+      assert_vect_near(cpBodyGetCenterOfGravity(body), offsets[j], 0, "setter stores the local center of gravity");
+      assert_vect_near(cpBodyGetPosition(body), origin, tolerance, "setting the center of gravity preserves the origin immediately");
+
+      if(cpBodyGetType(body) == CP_BODY_TYPE_STATIC) {
+        // Static bodies aren't integrated. Rebuild the transform without changing the angle.
+        cpBodySetAngle(body, cpBodyGetAngle(body));
+      } else {
+        cpSpaceStep(space, 1.0/60.0);
+      }
+
+      assert_vect_near(cpBodyGetPosition(body), origin, tolerance, "the origin stays fixed after rebuilding the transform");
+      assert_vect_near(cpBodyLocalToWorld(body, local_point), world_point, tolerance, "local geometry stays fixed after rebuilding the transform");
+    }
+
+    cpSpaceRemoveBody(space, body);
+    cpBodyFree(body);
+  }
+  cpSpaceFree(space);
+}
+
+static void
 test_kinematic_collision_velocity(void)
 {
   cpSpace *space = cpSpaceNew();
@@ -179,6 +217,7 @@ main(void)
 {
   test_cpvslerp();
   test_cpbbsegmentquery();
+  test_center_of_gravity_preserves_origin();
   test_kinematic_collision_velocity();
   test_finite_constraint_force_limits();
   test_core_library_functions();

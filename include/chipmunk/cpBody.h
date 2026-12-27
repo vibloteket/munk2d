@@ -102,7 +102,7 @@ CP_EXPORT void cpBodySetPosition(cpBody *body, cpVect pos);
 
 /// Get the offset of the center of gravity in body local coordinates.
 CP_EXPORT cpVect cpBodyGetCenterOfGravity(const cpBody *body);
-/// Set the offset of the center of gravity in body local coordinates.
+/// Set the local center of gravity without moving the body's origin or changing its angle.
 CP_EXPORT void cpBodySetCenterOfGravity(cpBody *body, cpVect cog);
 
 /// Get the velocity of the body.

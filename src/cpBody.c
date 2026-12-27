@@ -384,6 +384,8 @@ cpBodySetCenterOfGravity(cpBody *body, cpVect cog)
 {
 	cpBodyActivate(body);
 	body->cog = cog;
+	// Move the world-space CoG without changing the body transform.
+	body->p = cpTransformPoint(body->transform, cog);
 	cpAssertSaneBody(body);
 }
 
