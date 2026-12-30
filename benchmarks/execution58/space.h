@@ -63,8 +63,11 @@ typedef struct {
 typedef struct {
     unsigned shapes, neighbors, self, filtered, queries, hits, sensed, solved, warm, wide, begin, end;
 } Counts;
+typedef struct { double idle; int group,asleep,active; } Rest59;
 typedef struct {
     World w;
+    double sleepTime,idleSpeed;
+    Rest59 rest[LIMIT];
     uint32_t token, generation[LIMIT];
     int index[LIMIT], next[LIMIT], free, count;
     Child child[LIMIT];
@@ -153,6 +156,7 @@ static Id body54(Space *s, Vec p, double angle, Motion v, double mass, double in
     w->pose[i] = (Pose){p, {cos(angle), sin(angle)}, angle, k};
     w->vel[i] = v;
     s->mass[i] = (Mass){1 / mass, 1 / inertia, 0, DYNAMIC72};
+    s->rest[k]=(Rest59){.active=1};
     return id54(s, 0, k);
 }
 /* Body kind is immutable. Dense Mass rows move with Pose and Motion. */
@@ -160,6 +164,7 @@ static enum Kind72 kind72(const Space *s,Id id) {
     int i=s?row54(s,id,0):0;
     return i ? s->mass[i].kind : INVALID72;
 }
+#include "sleep.h"
 static Id passive72(Space *s,enum Kind72 kind,Vec p,double angle,Motion v) {
     if (!s || (kind!=STATIC72 && kind!=KINEMATIC72)) return 0;
     if (kind==STATIC72 && (v.v.x!=0 || v.v.y!=0 || v.w!=0)) return 0;
@@ -239,6 +244,7 @@ static int setLoad71(Space *s,Id id,Load71 a) {
     s->updates->loaded-=nonzero71(*old);
     s->updates->loaded+=nonzero71(a);
     *old=nonzero71(a)?a:(Load71){0};
+    if(nonzero71(a)) wakeSlot59(s,id&4095);
     return 1;
 }
 static int addLoad71(Space *s,Id id,Load71 delta) {
@@ -994,6 +1000,7 @@ static int dropBody54(Space *s, Id id) {
         return 0;
     if (s->mass[i].kind==DYNAMIC72 && (!velocity70(s,id,NULL,NULL) || !setLoad71(s,id,(Load71){0}))) return 0;
     int k = w->pose[i].id, last = w->count--;
+    s->rest[k]=(Rest59){0};
     if (i != last) {
         w->pose[i] = w->pose[last];
         w->vel[i] = w->vel[last];
@@ -1048,20 +1055,22 @@ static void reset54(Set54 *set) {
     memset(set->head, 0, sizeof set->head);
 }
 #include "stage.h"
+#include "islands.h"
 static int velocities70(Space *s,double dt) {
     if (s->pivots && !preparePivots73(s,dt)) {
         flush(&s->w);s->stats=(Counts){0};if(s->result.status!=HOOK79)s->result.status=PIVOT73;return 0;
     }
     World *w=&s->w;
     Updates70 *u=s->updates;
+    if(s->sleepTime) islands59(s,dt);
     if (s->retention==1 && (!u || (!u->active && !u->loaded))) {
-        for (int i=1;i<=w->count;i++) if(s->mass[i].kind==DYNAMIC72) w->vel[i].v.y+=w->gravity*dt;
+        for (int i=1;i<=w->count;i++) if(s->mass[i].kind==DYNAMIC72 && !s->rest[w->pose[i].id].asleep) w->vel[i].v.y+=w->gravity*dt;
     } else {
         double k=s->retention==1?1:pow(s->retention,dt);
         if (!isfinite(k)) goto invalid;
         for (int i=1;i<=w->count;i++) {
             Pose p=w->pose[i];
-            if (s->mass[i].kind!=DYNAMIC72) continue;
+            if (s->mass[i].kind!=DYNAMIC72 || s->rest[p.id].asleep) continue;
             Binding70 b=u->slot[p.id];
             Input70 in={id54(s,0,p.id),p.p,p.angle,w->vel[i],s->mass[i].im,s->mass[i].ii,
                         {0,w->gravity},dt,u->load[p.id],k};
@@ -1069,7 +1078,7 @@ static int velocities70(Space *s,double dt) {
             if (!saneVec(m.v) || !isfinite(m.w)) goto invalid;
             u->next[i]=m;
         }
-        for (int i=1;i<=w->count;i++) if(s->mass[i].kind==DYNAMIC72) w->vel[i]=u->next[i];
+        for (int i=1;i<=w->count;i++) if(s->mass[i].kind==DYNAMIC72 && !s->rest[w->pose[i].id].asleep) w->vel[i]=u->next[i];
         if (u->loaded) {
             for (int i=1;i<=w->count;i++) u->load[w->pose[i].id]=(Load71){0};
             u->loaded=0;
@@ -1244,6 +1253,7 @@ static Id attach54(Space *s, Id owner, Spec54 p) {
     s->generation[slot]++;
     s->child[i] = (Child){.slot = slot, .owner = s->w.pose[b].id};
     s->mass[b].children++;
+    wakeSlot59(s,s->w.pose[b].id);
     install54(s, i, p);
 #if SCOPED192
     /* Free slots have no reachable lanes (initially empty or pruned on detach). */
@@ -1259,6 +1269,7 @@ static int edit54(Space *s, Id id, Spec54 p) {
         !end54(s, s->child[i].slot, EDIT54))
         return 0;
     retire59(s,s->child[i].slot,EDIT54);
+    wakeSlot59(s,s->child[i].owner);
     install54(s, i, p);
 #if SCOPED192
     invalidateShape192(s, s->child[i].slot);
@@ -1275,6 +1286,7 @@ static int detach54(Space *s, Id id) {
     if (!end54(s, c.slot, REMOVE54))
         return 0;
     retire59(s,c.slot,REMOVE54);
+    wakeSlot59(s,c.owner);
     s->mass[s->w.index[c.owner]].children--;
     int last = s->count--;
     s->child[i] = s->child[last];
@@ -1405,6 +1417,7 @@ static void integrate54(Space *s,double dt,int iterations){
     for (int i = 1; i <= w->count; i++) {
         Pose *p = w->pose + i;
         if (s->mass[i].kind==STATIC72) continue;
+        if (s->rest[p->id].asleep) { w->vel[i]=(Motion){0}; continue; }
         Motion z = w->vel[i];
         p->p = add2(p->p, scale2(z.v, dt));
         p->angle += z.w * dt;
