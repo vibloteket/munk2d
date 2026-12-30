@@ -10,7 +10,11 @@ static uint64_t ns(clockid_t id) {
   return t.tv_sec * 1000000000ULL + t.tv_nsec;
 }
 static uint64_t hash = 14695981039346656037ULL;
-static void mix(uint64_t a) { hash = (hash ^ a) * 1099511628211ULL; }
+static void mix(uint64_t a) {
+#ifdef EXACT58
+  CHECK(fwrite(&a, sizeof a, 1, stdout)==1);
+#endif
+  hash = (hash ^ a) * 1099511628211ULL; }
 static void real(double x) {
   uint64_t u;
   CHECK(isfinite(x));
@@ -117,6 +121,7 @@ int main(int argc, char **argv) {
   qsort(samples, steps, sizeof *samples, cmp);
   struct rusage ru;
   CHECK(!getrusage(RUSAGE_SELF, &ru));
+#ifndef EXACT58
   printf("%c,%d,%d,%s,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%016lx,%.9g,%llu,%llu,"
          "%lu,%lu,%llu,%lu,%zu\n",
          scene, steps, hz, vectors ? kernel : "scalar", vectors, lanes58,
@@ -125,6 +130,7 @@ int main(int argc, char **argv) {
          (unsigned long)samples[(99 * steps - 1) / 100],
          (unsigned long)packTime, stores58, (unsigned long)ru.ru_maxrss,
          sizeof *s + sizeof *s->life + (s->pivots ? sizeof *s->pivots : 0));
+#endif
   free(samples);
   CHECK(close54(s));
 }
