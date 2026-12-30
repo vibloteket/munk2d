@@ -1,0 +1,6 @@
+2.4.1 47e051689dcd747ad0cc329669d0768767279101
+64 Hz: 384 samples, 216 eligible, 144 overlaps, 48 post-solve
+128 Hz: 384 samples, 216 eligible, 144 overlaps, 48 post-solve
+2.4.2 49cbdfbcecb4efd7d2afdba6049011e47476c0c3
+64 Hz: 384 samples, 216 eligible, 144 overlaps, 48 post-solve
+128 Hz: 384 samples, 216 eligible, 144 overlaps, 48 post-solve
