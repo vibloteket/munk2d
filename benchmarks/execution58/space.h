@@ -1146,6 +1146,7 @@ typedef struct {
     void (*post)(void *, Post59);
     void (*end)(void *, Pair, enum Reason);
     void (*material)(void *, Visit59, Material59 *);
+    Manifold (*contact)(void *, Visit59);
 } Hooks59;
 /* Slots stay directed for notification; lookup is unordered. Mutation unlinks before reuse. */
 typedef struct {
@@ -1578,6 +1579,15 @@ static int visit59(Space *s, int x, int y, Manifold *m, double invDt, Material59
     }
     int ignored = prior ? prior->ignored : h.begin && !h.begin(h.user, v);
     int allowed = !h.pre || h.pre(h.user, v, ignored, &mat.mu);
+    if (allowed && !ignored && h.contact) {
+        Manifold edit=h.contact(h.user,v);
+        if (edit.count!=m->count || !saneVec(edit.n) || fabs(dot2(edit.n,edit.n)-1)>1e-10) return 0;
+        for (int i=0;i<edit.count;i++)
+            if (!saneVec(edit.point[i]) || !isfinite(edit.gap[i])) return 0;
+        edit.face=m->face;
+        v.m=*m=edit;
+        v.predictive=edit.gap[0]>0 && (edit.count==1 || edit.gap[1]>0);
+    }
     int ix = next->count;
     l->slot[ix] = -1;
     add59(s, next, (Entry59){.x = x, .y = y, .ignored = ignored, .predictive = v.predictive});
