@@ -31,4 +31,3 @@ AUTO checked decisions, hooks, transfer, lifetime, separation, contacts, restore
 Ran 238 tests in 3.402s
 
 OK (skipped=2)
-
