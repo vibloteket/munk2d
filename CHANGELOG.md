@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Use iterative simulation islands and indexed sleep/wake bookkeeping. Refresh
+  woken contacts before they solve, wake affected islands on support edits, and
+  wake all islands when sleeping is disabled (#57). Public signatures are
+  unchanged; applications that inspect private struct layouts must rebuild.
+
 ## 2.4.2 (released 2026-12-27)
 
 ### Fixed

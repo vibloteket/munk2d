@@ -617,55 +617,14 @@ cpHastySpaceFree(cpSpace *space)
 void
 cpHastySpaceStep(cpSpace *space, cpFloat dt)
 {
-	// don't step if the timestep is 0!
-	if(dt == 0.0f) return;
-	
-	space->stamp++;
-	
+	if(dt == 0) return;
 	cpFloat prev_dt = space->curr_dt;
-	space->curr_dt = dt;
-		
-	cpArray *bodies = space->dynamicBodies;
-	cpArray *constraints = space->constraints;
-	cpArray *arbiters = space->arbiters;
-	
-	// Reset and empty the arbiter list.
-	for(int i=0; i<arbiters->num; i++){
-		cpArbiter *arb = (cpArbiter *)arbiters->arr[i];
-		arb->state = CP_ARBITER_STATE_NORMAL;
-		
-		// If both bodies are awake, unthread the arbiter from the contact graph.
-		if(!cpBodyIsSleeping(arb->body_a) && !cpBodyIsSleeping(arb->body_b)){
-			cpArbiterUnthread(arb);
-		}
-	}
-	arbiters->num = 0;
-	
-	int arbiterCountBeforeUnlock;
-	cpSpaceLock(space); {
-		// Integrate positions
-		for(int i=0; i<bodies->num; i++){
-			cpBody *body = (cpBody *)bodies->arr[i];
-			body->position_func(body, dt);
-		}
-		
-		// Find colliding pairs.
-		cpSpacePushFreshContactBuffer(space);
-		cpSpatialIndexEach(space->dynamicShapes, (cpSpatialIndexIteratorFunc)cpShapeUpdateFunc, NULL);
-		cpSpatialIndexReindexQuery(space->dynamicShapes, (cpSpatialIndexQueryFunc)cpSpaceCollideShapes, space);
-		arbiterCountBeforeUnlock = arbiters->num;
-	} cpSpaceUnlock(space, cpFalse);
+	cpSpaceStepSetup(space, dt);
 
-	// Callback wake-ups can restore sleeping arbiters during unlock. Their
-	// saved graph links must be removed before ProcessComponents rethreads them.
-	// Other unlock sites keep those links because no graph rebuild follows.
-	for(int i=arbiterCountBeforeUnlock; i<arbiters->num; i++){
-		cpArbiterUnthread((cpArbiter *)arbiters->arr[i]);
-	}
-	
-	// Rebuild the contact graph (and detect sleeping components if sleeping is enabled)
-	cpSpaceProcessComponents(space, dt);
-	
+	cpArray *bodies = space->dynamicBodies;
+	cpArray *arbiters = space->arbiters;
+	cpArray *constraints = space->constraints;
+
 	cpSpaceLock(space); {
 		// Clear out old cached arbiters and call separate callbacks
 		cpHashSetFilter(space->cachedArbiters, (cpHashSetFilterFunc)cpSpaceArbiterSetFilter, space);

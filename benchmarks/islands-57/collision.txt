@@ -1,0 +1,27 @@
+tree/two-disks sample=0 step=0 pair=0:1 gap=-0.5 candidate=0 pre=0 post=0 missing candidate
+tree/two-disks sample=0 step=0 pair=0:1 gap=-0.5 candidate=0 pre=0 post=0 missing contact
+tree/two-disks sample=0 step=0 pair=0:1 gap=-0.5 candidate=1 pre=0 post=0 missing contact
+tree/two-disks sample=0 step=0 pair=0:1 gap=-0.5 candidate=1 pre=1 post=1 wrong normal
+normal=(-1,0) projected_gap=-3.5
+Controls: minimal pair passed; all three faults detected at the intended stage.
+index,steps,pairs,candidates,required_aabb,overlaps,boundary,pre,post,blocked,sensors,veto,crossings,queries,cc,cs,cp,ss,sp,pp,errors
+tree,851,19330,5221,3417,2493,1,2493,2489,728,2,2,1,48,226,617,75,467,741,367,1
+hash,851,19330,10965,3418,2461,1,2461,2457,728,2,2,1,48,209,615,75,470,715,377,1
+tree/grid sample=36 step=0 pair=0:1 gap=-0.95 candidate=1 pre=1 post=1 wrong normal
+normal=(1,0) projected_gap=-1.35
+hash/grid sample=36 step=0 pair=0:1 gap=-0.95 candidate=1 pre=1 post=1 wrong normal
+normal=(1,0) projected_gap=-1.35
+offset,y,order,nx,ny,distance,projected,overlap_after_separation,normal_ok,depth_ok
+0.35,0.000,circle-first,1,0,-0.95,-0.95,1,0,1
+0.35,0.000,capsule-first,-1,-0,0.95,-0.95,1,0,0
+0.35,0.001,circle-first,5.551115123e-14,-1,-0.949,-0.949,0,1,1
+0.35,0.001,capsule-first,-5.551115123e-14,1,0.949,-0.949,0,1,0
+0.35,-0.001,circle-first,5.551115123e-14,1,-0.949,-0.949,0,1,1
+0.35,-0.001,capsule-first,-5.551115123e-14,-1,0.949,-0.949,0,1,0
+0.25,0.000,circle-first,0,-1,-0.95,-0.95,0,1,1
+0.25,0.000,capsule-first,-0,1,0.95,-0.95,0,1,0
+0.25,0.001,circle-first,0,-1,-0.949,-0.949,0,1,1
+0.25,0.001,capsule-first,-0,1,0.949,-0.949,0,1,0
+0.25,-0.001,circle-first,0,1,-0.949,-0.949,0,1,1
+0.25,-0.001,capsule-first,-0,-1,0.949,-0.949,0,1,0
+Strict exits: oracle=1 public=1

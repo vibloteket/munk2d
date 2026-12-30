@@ -74,14 +74,7 @@ cpSpaceUnlock(cpSpace *space, cpBool runPostStep)
 	cpAssertHard(space->locked >= 0, "Internal Error: Space lock underflow.");
 	
 	if(space->locked == 0){
-		cpArray *waking = space->rousedBodies;
-		
-		for(int i=0, count=waking->num; i<count; i++){
-			cpSpaceActivateBody(space, (cpBody *)waking->arr[i]);
-			waking->arr[i] = NULL;
-		}
-		
-		waking->num = 0;
+		cpSpaceFlushWakes(space);
 		
 		if(space->locked == 0 && runPostStep && !space->skipPostStep){
 			space->skipPostStep = cpTrue;
@@ -312,7 +305,9 @@ cpSpaceCollideShapes(cpShape *a, cpShape *b, cpCollisionID id, cpSpace *space)
 		// This includes collisions between two kinematic bodies, or a kinematic body and a static body.
 		!(a->body->m == INFINITY && b->body->m == INFINITY)
 	){
-		cpArrayPush(space->arbiters, arb);
+		cpSpacePushArbiter(space, arb);
+		if(arb->body_a->sleeping.root) cpBodyActivate(arb->body_a);
+		if(arb->body_b->sleeping.root) cpBodyActivate(arb->body_b);
 	} else {
 		cpSpacePopContacts(space, info.count);
 		
@@ -341,8 +336,8 @@ cpSpaceArbiterSetFilter(cpArbiter *arb, cpSpace *space)
 	// Preserve arbiters on sensors and rejected arbiters for sleeping objects.
 	// This prevents errant separate callbacks from happenening.
 	if(
-		(cpBodyGetType(a) == CP_BODY_TYPE_STATIC || cpBodyIsSleeping(a)) &&
-		(cpBodyGetType(b) == CP_BODY_TYPE_STATIC || cpBodyIsSleeping(b))
+		(cpBodyGetType(a) == CP_BODY_TYPE_STATIC || a->sleeping.root) &&
+		(cpBodyGetType(b) == CP_BODY_TYPE_STATIC || b->sleeping.root)
 	){
 		return cpTrue;
 	}
@@ -382,58 +377,71 @@ cpShapeUpdateFunc(cpShape *shape, void *unused)
 	cpShapeCacheBB(shape);
 }
 
+// Shared by Space and HastySpace. On return the active arrays are ready
+// for numerical pre-step; callbacks and graph/storage changes were serial.
 void
-cpSpaceStep(cpSpace *space, cpFloat dt)
+cpSpaceStepSetup(cpSpace *space, cpFloat dt)
 {
-	// don't step if the timestep is 0!
-	if(dt == 0.0f) return;
-	
 	space->stamp++;
-	
-	cpFloat prev_dt = space->curr_dt;
+	space->sleepCheckPending = cpTrue;
 	space->curr_dt = dt;
-		
-	cpArray *bodies = space->dynamicBodies;
-	cpArray *constraints = space->constraints;
-	cpArray *arbiters = space->arbiters;
-	
-	// Reset and empty the arbiter lists.
+	cpSpaceCheckManualSleep(space);
+
+	cpArray *bodies = space->dynamicBodies, *arbiters = space->arbiters;
 	for(int i=0; i<arbiters->num; i++){
 		cpArbiter *arb = (cpArbiter *)arbiters->arr[i];
 		arb->state = CP_ARBITER_STATE_NORMAL;
-		
-		// If both bodies are awake, unthread the arbiter from the contact graph.
-		if(!cpBodyIsSleeping(arb->body_a) && !cpBodyIsSleeping(arb->body_b)){
-			cpArbiterUnthread(arb);
-		}
+		arb->activeIndex = CP_ARBITER_INACTIVE;
+		cpArbiterUnthread(arb);
 	}
 	arbiters->num = 0;
 
-	int arbiterCountBeforeUnlock;
+	space->refreshOnWake = cpTrue;
 	cpSpaceLock(space); {
-		// Integrate positions
 		for(int i=0; i<bodies->num; i++){
 			cpBody *body = (cpBody *)bodies->arr[i];
 			body->position_func(body, dt);
 		}
-		
-		// Find colliding pairs.
+
 		cpSpacePushFreshContactBuffer(space);
 		cpSpatialIndexEach(space->dynamicShapes, (cpSpatialIndexIteratorFunc)cpShapeUpdateFunc, NULL);
 		cpSpatialIndexReindexQuery(space->dynamicShapes, (cpSpatialIndexQueryFunc)cpSpaceCollideShapes, space);
-		arbiterCountBeforeUnlock = arbiters->num;
 	} cpSpaceUnlock(space, cpFalse);
 
-	// Callback wake-ups can restore sleeping arbiters during unlock. Their
-	// saved graph links must be removed before ProcessComponents rethreads them.
-	// Other unlock sites keep those links because no graph rebuild follows.
-	for(int i=arbiterCountBeforeUnlock; i<arbiters->num; i++){
-		cpArbiterUnthread((cpArbiter *)arbiters->arr[i]);
+	// The initial traversal saw these pairs only as static/static. Refresh
+	// their saved manifolds and run synchronous pre-solve before using them.
+	// Callbacks can request further wakes; finish the next batch on unlock.
+	cpArray *woken = space->wokenArbiters;
+	if(woken){
+		for(int i=0; i<woken->num;){
+			cpSpaceLock(space); {
+				int end = woken->num;
+				for(; i<end; i++){
+					cpArbiter *arb = (cpArbiter *)woken->arr[i];
+					woken->arr[i] = NULL;
+					cpArbiterUnthread(arb);
+					cpSpaceCollideShapes((cpShape *)arb->a, (cpShape *)arb->b, 0, space);
+				}
+			} cpSpaceUnlock(space, cpFalse);
+		}
+		woken->num = 0;
 	}
-	
-	// Rebuild the contact graph (and detect sleeping components if sleeping is enabled)
+	space->refreshOnWake = cpFalse;
 	cpSpaceProcessComponents(space, dt);
-	
+	space->sleepCheckPending = cpFalse;
+}
+
+void
+cpSpaceStep(cpSpace *space, cpFloat dt)
+{
+	if(dt == 0) return;
+	cpFloat prev_dt = space->curr_dt;
+	cpSpaceStepSetup(space, dt);
+
+	cpArray *bodies = space->dynamicBodies;
+	cpArray *arbiters = space->arbiters;
+	cpArray *constraints = space->constraints;
+
 	cpSpaceLock(space); {
 		// Clear out old cached arbiters and call separate callbacks
 		cpHashSetFilter(space->cachedArbiters, (cpHashSetFilterFunc)cpSpaceArbiterSetFilter, space);

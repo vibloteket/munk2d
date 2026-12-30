@@ -124,8 +124,7 @@ CP_EXPORT cpFloat cpSpaceGetIdleSpeedThreshold(const cpSpace *space);
 CP_EXPORT void cpSpaceSetIdleSpeedThreshold(cpSpace *space, cpFloat idleSpeedThreshold);
 
 /// Time a group of bodies must remain idle in order to fall asleep.
-/// Enabling sleeping also implicitly enables the the contact graph.
-/// The default value of INFINITY disables the sleeping algorithm.
+/// The default value of INFINITY disables sleeping and wakes any sleeping islands.
 CP_EXPORT cpFloat cpSpaceGetSleepTimeThreshold(const cpSpace *space);
 CP_EXPORT void cpSpaceSetSleepTimeThreshold(cpSpace *space, cpFloat sleepTimeThreshold);
 
@@ -253,14 +252,14 @@ CP_EXPORT void cpSpaceEachShape(cpSpace *space, cpSpaceShapeIteratorFunc func, v
 
 /// Space/constraint iterator callback function type.
 typedef void (*cpSpaceConstraintIteratorFunc)(cpConstraint *constraint, void *data);
-/// Call @c func for each shape in the space.
+/// Call @c func for each active constraint in the space.
 CP_EXPORT void cpSpaceEachConstraint(cpSpace *space, cpSpaceConstraintIteratorFunc func, void *data);
 
 //MARK: Indexing
 
-/// Update the collision detection info for the static shapes in the space.
+/// Update collision detection for all static shapes, waking affected sleeping bodies.
 CP_EXPORT void cpSpaceReindexStatic(cpSpace *space);
-/// Update the collision detection data for a specific shape in the space.
+/// Update collision detection for a specific shape, waking affected sleeping bodies.
 CP_EXPORT void cpSpaceReindexShape(cpSpace *space, cpShape *shape);
 /// Update the collision detection data for all shapes attached to a body.
 CP_EXPORT void cpSpaceReindexShapesForBody(cpSpace *space, cpBody *body);

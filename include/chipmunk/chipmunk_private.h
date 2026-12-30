@@ -317,7 +317,12 @@ cpPostStepCallback *cpSpaceGetPostStepCallback(cpSpace *space, void *key);
 cpBool cpSpaceArbiterSetFilter(cpArbiter *arb, cpSpace *space);
 void cpSpaceFilterArbiters(cpSpace *space, cpBody *body, cpShape *filter);
 
-void cpSpaceActivateBody(cpSpace *space, cpBody *body);
+void cpSpaceFlushWakes(cpSpace *space);
+void cpSpaceWakeAll(cpSpace *space);
+void cpSpaceCheckManualSleep(cpSpace *space);
+void cpShapeActivateBody(cpShape *shape);
+void cpSpaceActivateShapeOverlaps(cpSpace *space, cpShape *shape); // While locked.
+void cpSpaceStepSetup(cpSpace *space, cpFloat dt);
 void cpSpaceLock(cpSpace *space);
 void cpSpaceUnlock(cpSpace *space, cpBool runPostStep);
 
@@ -349,13 +354,62 @@ cpSpaceRemoveConstraintFromArray(cpSpace *space, cpConstraint *constraint)
 }
 
 static inline void
+cpSpacePushBody(cpArray *array, cpBody *body)
+{
+	body->spaceIndex = array->num;
+	cpArrayPush(array, body);
+}
+
+static inline void
+cpSpaceRemoveBodyFromArray(cpArray *array, cpBody *body)
+{
+	int index = body->spaceIndex;
+	cpAssertHard(index >= 0 && index < array->num && array->arr[index] == body,
+		"Internal error: Invalid body array index.");
+	cpBody *last = (cpBody *)array->arr[--array->num];
+	array->arr[index] = last;
+	last->spaceIndex = index;
+	array->arr[array->num] = NULL;
+	body->spaceIndex = -1;
+}
+
+enum { CP_ARBITER_INACTIVE = -1, CP_ARBITER_FROZEN = -2 };
+
+static inline void
+cpSpacePushArbiter(cpSpace *space, cpArbiter *arb)
+{
+	arb->activeIndex = space->arbiters->num;
+	cpArrayPush(space->arbiters, arb);
+}
+
+static inline void
+cpSpaceRemoveArbiterFromArray(cpSpace *space, cpArbiter *arb)
+{
+	cpArray *array = space->arbiters;
+	int index = arb->activeIndex;
+	if(index < 0){
+		// Also accept an unindexed arbiter restored by an external binding.
+		if(index == CP_ARBITER_INACTIVE){
+			for(index = 0; index < array->num; index++) if(array->arr[index] == arb) break;
+			if(index == array->num) return;
+		} else return;
+	}
+	cpAssertSoft(index < array->num && array->arr[index] == arb, "Internal error: Invalid arbiter array index.");
+	cpArbiter *last = (cpArbiter *)array->arr[--array->num];
+	array->arr[index] = last;
+	last->activeIndex = index;
+	array->arr[array->num] = NULL;
+	arb->activeIndex = CP_ARBITER_INACTIVE;
+}
+
+static inline void
 cpSpaceUncacheArbiter(cpSpace *space, cpArbiter *arb)
 {
 	const cpShape *a = arb->a, *b = arb->b;
 	const cpShape *shape_pair[] = {a, b};
 	cpHashValue arbHashID = CP_HASH_PAIR((cpHashValue)a, (cpHashValue)b);
 	cpHashSetRemove(space->cachedArbiters, arbHashID, shape_pair);
-	cpArrayDeleteObj(space->arbiters, arb);
+	cpSpaceRemoveArbiterFromArray(space, arb);
 }
 
 static inline cpArray *
