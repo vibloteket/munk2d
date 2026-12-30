@@ -323,6 +323,7 @@ void
 cpPolyShapeSetVertsRaw(cpShape *shape, int count, cpVect *verts)
 {
 	cpAssertHard(shape->klass == &polyClass, "Shape is not a poly shape.");
+	cpShapeActivateBody(shape);
 	cpPolyShape *poly = (cpPolyShape *)shape;
 	cpPolyShapeDestroy(poly);
 	
@@ -337,6 +338,7 @@ void
 cpPolyShapeSetRadius(cpShape *shape, cpFloat radius)
 {
 	cpAssertHard(shape->klass == &polyClass, "Shape is not a poly shape.");
+	cpShapeActivateBody(shape);
 	cpPolyShape *poly = (cpPolyShape *)shape;
 	poly->r = radius;
 	

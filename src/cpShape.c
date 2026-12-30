@@ -92,6 +92,28 @@ cpShapeSetBody(cpShape *shape, cpBody *body)
 	shape->body = body;
 }
 
+void
+cpShapeActivateBody(cpShape *shape)
+{
+	if(shape->space && cpBodyGetType(shape->body) == CP_BODY_TYPE_STATIC){
+		cpBodyActivateStatic(shape->body, shape);
+	} else {
+		cpBodyActivate(shape->body);
+	}
+}
+
+static void
+ActivateShapeFilterEdit(cpShape *shape)
+{
+	cpShapeActivateBody(shape);
+	if(shape->space && cpBodyGetType(shape->body) == CP_BODY_TYPE_STATIC){
+		cpSpace *space = shape->space;
+		cpSpaceLock(space);
+		cpSpaceActivateShapeOverlaps(space, shape);
+		cpSpaceUnlock(space, cpFalse);
+	}
+}
+
 cpFloat cpShapeGetMass(cpShape *shape){ return shape->massInfo.m; }
 
 void
@@ -125,7 +147,7 @@ cpShapeGetSensor(const cpShape *shape)
 void
 cpShapeSetSensor(cpShape *shape, cpBool sensor)
 {
-	cpBodyActivate(shape->body);
+	ActivateShapeFilterEdit(shape);
 	shape->sensor = sensor;
 }
 
@@ -139,7 +161,7 @@ void
 cpShapeSetElasticity(cpShape *shape, cpFloat elasticity)
 {
 	cpAssertHard(elasticity >= 0.0f, "Elasticity must be positive.");
-	cpBodyActivate(shape->body);
+	cpShapeActivateBody(shape);
 	shape->e = elasticity;
 }
 
@@ -153,7 +175,7 @@ void
 cpShapeSetFriction(cpShape *shape, cpFloat friction)
 {
 	cpAssertHard(friction >= 0.0f, "Friction must be positive.");
-	cpBodyActivate(shape->body);
+	cpShapeActivateBody(shape);
 	shape->u = friction;
 }
 
@@ -166,7 +188,7 @@ cpShapeGetSurfaceVelocity(const cpShape *shape)
 void
 cpShapeSetSurfaceVelocity(cpShape *shape, cpVect surfaceVelocity)
 {
-	cpBodyActivate(shape->body);
+	cpShapeActivateBody(shape);
 	shape->surfaceV = surfaceVelocity;
 }
 
@@ -191,7 +213,7 @@ cpShapeGetCollisionType(const cpShape *shape)
 void
 cpShapeSetCollisionType(cpShape *shape, cpCollisionType collisionType)
 {
-	cpBodyActivate(shape->body);
+	ActivateShapeFilterEdit(shape);
 	shape->type = collisionType;
 }
 
@@ -204,8 +226,9 @@ cpShapeGetFilter(const cpShape *shape)
 void
 cpShapeSetFilter(cpShape *shape, cpShapeFilter filter)
 {
-	cpBodyActivate(shape->body);
+	ActivateShapeFilterEdit(shape);
 	shape->filter = filter;
+	ActivateShapeFilterEdit(shape); // Include pairs allowed by the new filter.
 }
 
 cpBB
@@ -573,6 +596,7 @@ void
 cpSegmentShapeSetNeighbors(cpShape *shape, cpVect prev, cpVect next)
 {
 	cpAssertHard(shape->klass == &cpSegmentShapeClass, "Shape is not a segment shape.");
+	cpShapeActivateBody(shape);
 	cpSegmentShape *seg = (cpSegmentShape *)shape;
 	
 	seg->a_tangent = cpvsub(prev, seg->a);
@@ -581,12 +605,11 @@ cpSegmentShapeSetNeighbors(cpShape *shape, cpVect prev, cpVect next)
 
 // Unsafe API (chipmunk_unsafe.h)
 
-// TODO setters should wake the shape up?
-
 void
 cpCircleShapeSetRadius(cpShape *shape, cpFloat radius)
 {
 	cpAssertHard(shape->klass == &cpCircleShapeClass, "Shape is not a circle shape.");
+	cpShapeActivateBody(shape);
 	cpCircleShape *circle = (cpCircleShape *)shape;
 	
 	circle->r = radius;
@@ -600,6 +623,7 @@ void
 cpCircleShapeSetOffset(cpShape *shape, cpVect offset)
 {
 	cpAssertHard(shape->klass == &cpCircleShapeClass, "Shape is not a circle shape.");
+	cpShapeActivateBody(shape);
 	cpCircleShape *circle = (cpCircleShape *)shape;
 	
 	circle->c = offset;
@@ -613,6 +637,7 @@ void
 cpSegmentShapeSetEndpoints(cpShape *shape, cpVect a, cpVect b)
 {
 	cpAssertHard(shape->klass == &cpSegmentShapeClass, "Shape is not a segment shape.");
+	cpShapeActivateBody(shape);
 	cpSegmentShape *seg = (cpSegmentShape *)shape;
 	
 	seg->a = a;
@@ -628,6 +653,7 @@ void
 cpSegmentShapeSetRadius(cpShape *shape, cpFloat radius)
 {
 	cpAssertHard(shape->klass == &cpSegmentShapeClass, "Shape is not a segment shape.");
+	cpShapeActivateBody(shape);
 	cpSegmentShape *seg = (cpSegmentShape *)shape;
 	
 	seg->r = radius;

@@ -1,0 +1,34 @@
+Base and candidate CSV traces match (SHA-256 of exact bytes):
+afe9255c5c21f42bb90601d31df66d5ef922b658504506195ea8a5d448e98ad1  quality.csv
+eae3792723c0a4b6b5e2240197d30b89086c2531dcacaf81d33dbf3dda01d74a  short.csv
+1ad4e331944aa23bc0fc407559b6f86d4ed91a99b7696c73efdefb7207442752  long.csv
+806229656ea8d1301fe1f226a5954f9f360c9220de01158a4dcb2b451f052aac  collision.txt
+
+Native capability, release base (exit 1):
+FAIL solver=0 direct separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+FAIL solver=0 deferred separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+solver=0 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+FAIL solver=1 direct separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+FAIL solver=1 deferred separate: BA and wildcard B got (1,2) n.y=-1; expected (2,1) n.y=1
+solver=1 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+
+Native capability, candidate (exit 0):
+solver=0 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+solver=1 checked 9 cases: step outcomes, manifold, order, removal and deferred drain
+
+Pymunk 7.4.0 build with candidate (focused probe exit 1, known binding issues):
+Pymunk 7.4.0 Munk2D 2.4.2-47e051689dcd747ad0cc329669d0768767279101
+BASELINE selected solver 0
+FAIL BASELINE two-point identity edit duplicates point 0: vy=-0.5 spin=0.5
+FAIL BASELINE active begin veto lost after copy and pickle: vy=0 instead of -1
+BASELINE checked decisions, hooks, transfer, lifetime, separation, contacts, restore
+AUTO selected solver 1
+FAIL AUTO two-point identity edit duplicates point 0: vy=-0.5 spin=0.5
+FAIL AUTO active begin veto lost after copy and pickle: vy=0 instead of -1
+AUTO checked decisions, hooks, transfer, lifetime, separation, contacts, restore
+
+----------------------------------------------------------------------
+Ran 238 tests in 3.402s
+
+OK (skipped=2)
+

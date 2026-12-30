@@ -66,7 +66,8 @@ CP_EXPORT void cpBodyFree(cpBody *body);
 // Defined in cpSpace.c
 /// Wake up a sleeping or idle body.
 CP_EXPORT void cpBodyActivate(cpBody *body);
-/// Wake up any sleeping or idle bodies touching a static body.
+/// Wake bodies touching a static body (optionally only through a specific shape).
+/// If @c filter is NULL, also wake bodies joined to it by a constraint.
 CP_EXPORT void cpBodyActivateStatic(cpBody *body, cpShape *filter);
 
 /// Force a body to fall asleep immediately.

@@ -270,6 +270,7 @@ cpArbiterInit(cpArbiter *arb, cpShape *a, cpShape *b)
 	arb->surface_vr = cpvzero;
 
 	arb->count = 0;
+	arb->activeIndex = CP_ARBITER_INACTIVE;
 	arb->contacts = NULL;
 
 	arb->a = a; arb->body_a = a->body;

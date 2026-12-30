@@ -75,10 +75,13 @@ struct cpBody {
 	cpArbiter *arbiterList;
 	cpConstraint *constraintList;
 	
+	int spaceIndex; // Body array index, or sleepingComponents index for a root.
 	struct {
 		cpBody *root;
 		cpBody *next;
 		cpFloat idleTime;
+		cpTimestamp wakeStamp;
+		cpBool queued; // Only used on sleeping roots.
 	} sleeping;
 };
 
@@ -134,6 +137,7 @@ struct cpArbiter {
 	struct cpArbiterThread thread_a, thread_b;
 	
 	int count;
+	int activeIndex; // Negative for cached or frozen contacts.
 	struct cpContact *contacts;
 	cpVect n;
 	
@@ -268,6 +272,7 @@ struct cpConstraint {
 	cpFloat maxBias;
 	
 	cpBool collideBodies;
+	cpBool sleeping;
 #ifdef CP_CONSTRAINT_ARRAY_INDEX
 	int activeIndex;
 #endif
@@ -434,6 +439,7 @@ struct cpSpace {
 	cpArray *constraints;
 	
 	cpArray *arbiters;
+	cpArray *wokenArbiters; // Lazily allocated discovery refresh queue.
 	cpContactBufferHeader *contactBuffersHead;
 	cpHashSet *cachedArbiters;
 	cpArray *pooledArbiters;
@@ -445,6 +451,9 @@ struct cpSpace {
 	cpHashSet *collisionHandlers;
 	cpCollisionHandler globalHandler;
 	
+	cpBool manualSleepPending;
+	cpBool sleepCheckPending;
+	cpBool refreshOnWake;
 	cpBool skipPostStep;
 	cpArray *postStepCallbacks;
 	

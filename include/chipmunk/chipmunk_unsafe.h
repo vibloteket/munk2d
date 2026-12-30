@@ -34,7 +34,9 @@
 /// @defgroup unsafe Chipmunk Unsafe Shape Operations
 /// These functions are used for mutating collision shapes.
 /// Chipmunk does not have any way to get velocity information on changing shapes,
-/// so the results will be unrealistic. You must explicity include the chipmunk_unsafe.h header to use them.
+/// so the results will be unrealistic. After editing a shape in a space, reindex it while
+/// unlocked to make the new geometry visible to queries and wake nearby dormant bodies.
+/// Include chipmunk_unsafe.h explicitly to use these functions.
 /// @{
 
 #ifndef CHIPMUNK_UNSAFE_H
