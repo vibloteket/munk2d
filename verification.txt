@@ -1,0 +1,4 @@
+Recomputed 254 qualification roles and physical limits
+Recomputed 2016 timing roles; 1324032 frames; STOP ['nPGU:wall', 'nMGU:p99', 'nFGU:p99']
+Rejected corrupted timing fingerprint
+Verified 10765 archive checksums before and after read-only replay
