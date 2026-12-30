@@ -54,6 +54,30 @@ static inline int contact59(const Hull *a,const Hull *b,Vec d,double skin,Manifo
         if(best.gap>skin) return 0;
     }
     Vec n=best.n,t=perp(n);
+    // Retain both incident edge points on a segment face even under a
+    // small tilt. Exact extremal vertices alone alternate corners at rest.
+    if ((a->n==2 && b->n>=3) || (b->n==2 && a->n>=3)) {
+        int flip=b->n==2;
+        const Hull *line=flip?b:a,*poly=flip?a:b;
+        Vec out=flip?scale2(n,-1):n;
+        if (fabs(cross(out,line->normal[0]))<1e-12) {
+            int k=0;
+            for(int i=1;i<poly->n;i++)
+                if(dot2(poly->normal[i],out)<dot2(poly->normal[k],out)) k=i;
+            Vec delta=flip?scale2(d,-1):d;
+            double half=hypot(line->v[0].x,line->v[0].y);
+            m->count=0;
+            for(int i=0;i<2;i++) {
+                Vec v=add2(delta,poly->v[(k+i)%poly->n]);
+                double g=dot2(v,out)-line->bevel-poly->bevel;
+                if(g>skin || fabs(dot2(v,t))>half) continue;
+                Vec p=sub2(v,scale2(out,poly->bevel+.5*g));
+                m->point[m->count]=flip?add2(p,d):p;
+                m->gap[m->count++]=g;
+            }
+            if(m->count) {m->face=140+2*k+flip; m->n=n; return m->count;}
+        }
+    }
     double al,ar,bl,br;
     span59(a,n,t,&al,&ar); span59(b,scale2(n,-1),t,&bl,&br);
     double l=fmax(al,bl+dot2(t,d)), r=fmin(ar,br+dot2(t,d));
