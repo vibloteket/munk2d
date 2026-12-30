@@ -57,7 +57,7 @@ typedef struct {
     Field a, b, inv, target, lambda;
 } Normal;
 typedef struct {
-    Field nx, ny, mu, ta, tb, tm, jt, ia, ib, ka, kb;
+    Field nx, ny, mu, ta, tb, tm, jt, surface, ia, ib, ka, kb;
     Normal row[2];
     int a[WIDTH], b[WIDTH], face[WIDTH], used;
 } Block;
@@ -306,6 +306,7 @@ static inline int preparePair(World *w, int a, int b, Manifold *m, double invDt)
     p->nx.x[i] = n.x;
     p->ny.x[i] = n.y;
     p->mu.x[i] = mu;
+    p->surface.x[i] = 0;
     p->ia.x[i] = ia;
     int found = remember(w, bank, a, b, ix * WIDTH + i), off = found < 0 ? 0 : found, j = off % WIDTH;
     Block *old = &w->bank[!(w->epoch & 1)].blocks[off / WIDTH];

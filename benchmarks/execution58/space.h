@@ -26,12 +26,16 @@ typedef struct {
     Vec offset;
     Filter filter;
     int sensor;
+    double restitution;
+    Vec surface;
 } Spec54;
 typedef struct {
     int slot, owner;
     Vec local, arm, center;
     Filter filter;
     int sensor;
+    double restitution;
+    Vec surface;
 } Child;
 typedef struct {
     double im, ii;
@@ -71,6 +75,7 @@ typedef struct {
     uint32_t token, generation[LIMIT];
     int index[LIMIT], next[LIMIT], free, count;
     Child child[LIMIT];
+    int productFriction;
     Mass mass[LIMIT];
     Sensors *sensor;
     Policy policy;
@@ -1100,6 +1105,7 @@ typedef struct {
     unsigned len, overflow, saved, neighbors, self, filtered;
 } Tape66;
 _Static_assert(sizeof(Tape66)<=112*LIMIT+64,"tracked budget");
+typedef struct { double mu, restitution; Vec relativeSurface; } Material59;
 /* Optional locked solid callbacks. Manifold points are relative to body A (body B for floor). */
 typedef struct {
     Pair pair;
@@ -1118,6 +1124,7 @@ typedef struct {
     int (*pre)(void *, Visit59, int ignored, double *mu);
     void (*post)(void *, Post59);
     void (*end)(void *, Pair, enum Reason);
+    void (*material)(void *, Visit59, Material59 *);
 } Hooks59;
 /* Slots stay directed for notification; lookup is unordered. Mutation unlinks before reuse. */
 typedef struct {
@@ -1205,6 +1212,7 @@ static int drain54(Space *s, Event *out, int cap) {
 }
 static int validate54(Spec54 *p) {
     Shape g = p->geometry;
+    if (!(p->restitution >= 0 && isfinite(p->restitution)) || !saneVec(p->surface)) return 0;
     if (!saneVec(p->offset) || !(g.mu >= 0 && isfinite(g.mu)) || g.n < 0 || g.n > MAXV ||
         (p->sensor != 0 && p->sensor != 1))
         return 0;
@@ -1237,6 +1245,8 @@ static void install54(Space *s, int i, Spec54 p) {
     c->local = p.offset;
     c->filter = p.filter;
     c->sensor = p.sensor;
+    c->restitution = p.restitution;
+    c->surface = p.surface;
     s->w.shape[i] = p.geometry;
     s->w.radius = fmax(s->w.radius, p.geometry.radius);
 #if !SCOPED192
@@ -1319,7 +1329,9 @@ static inline int remember54(Space *s, Bank *bank, int x, int y, int slot) {
             return l - 1;
     return -1;
 }
-static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double invDt,double mu){
+static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double invDt,Material59 mat){
+    double mu=mat.mu;
+    if (!(mat.restitution>=0 && isfinite(mat.restitution)) || !saneVec(mat.relativeSurface)) return 0;
     World *w=&s->w;
     if (!(mu >= 0 && isfinite(mu)))
         return 0;
@@ -1358,6 +1370,8 @@ static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double inv
     p->nx.x[i] = n.x;
     p->ny.x[i] = n.y;
     p->mu.x[i] = mu;
+    p->surface.x[i] = dot2(t,mat.relativeSurface);
+    if (!isfinite(p->surface.x[i])) return 0;
     p->ia.x[i] = ia;
     int found = remember54(s, bank, x, y, ix * WIDTH + i), off = found < 0 ? 0 : found, j = off % WIDTH;
     Block *old = &w->bank[!(w->epoch & 1)].blocks[off / WIDTH];
@@ -1387,6 +1401,13 @@ static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double inv
                                    : 1 / (1 + ia + k * (ra * ra + rb * rb));
             double g = m->gap[r], err = -g - .002 * w->side;
             z->target.x[i] = g > 0 ? -g * invDt : err > 0 ? .2 * invDt * err : 0;
+            if (mat.restitution && g<=0) {
+                Motion va=w->vel[a], vb=w->vel[b];
+                double vn=dot2(n,sub2(vb.v,va.v))+rb*vb.w-ra*va.w;
+                double bounce=-mat.restitution*vn;
+                if (!isfinite(bounce)) return 0;
+                z->target.x[i]=fmax(z->target.x[i],bounce);
+            }
             z->lambda.x[i] = warm ? old->row[r].lambda.x[j] : 0;
             sum += z->lambda.x[i];
         } else
@@ -1401,9 +1422,9 @@ static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double inv
 }
 
 #include "measure.h"
-static inline int prepare54(Space *s,int a,int b,int x,int y,Manifold *m,double invDt,double mu){
+static inline int prepare54(Space *s,int a,int b,int x,int y,Manifold *m,double invDt,Material59 mat){
     START58();
-    int ok=pack58(s,a,b,x,y,m,invDt,mu);
+    int ok=pack58(s,a,b,x,y,m,invDt,mat);
     END58(packTime);
     return ok;
 }
@@ -1508,7 +1529,7 @@ static int preflight55(Space *s) {
     return diff55(s);
 }
 
-static int visit59(Space *s, int x, int y, Manifold *m, double invDt, double mu) {
+static int visit59(Space *s, int x, int y, Manifold *m, double invDt, Material59 mat) {
     Life59 *l = s->life;
     Hooks59 h = l->hooks;
     Set59 *next = l->sets + !l->active;
@@ -1524,14 +1545,15 @@ static int visit59(Space *s, int x, int y, Manifold *m, double invDt, double mu)
         v.m.gap[i] = m->gap[i];
     }
     int ignored = prior ? prior->ignored : h.begin && !h.begin(h.user, v);
-    int allowed = !h.pre || h.pre(h.user, v, ignored, &mu);
+    int allowed = !h.pre || h.pre(h.user, v, ignored, &mat.mu);
     int ix = next->count;
     l->slot[ix] = -1;
     add59(s, next, (Entry59){.x = x, .y = y, .ignored = ignored, .predictive = v.predictive});
     if (ignored || !allowed || !writable72(s,s->w.index[v.pair.bodyA&4095],s->w.index[v.pair.bodyB&4095]))
         return 1;
     World *w = &s->w;
-    if (!prepare54(s, w->index[v.pair.bodyA & 4095], w->index[v.pair.bodyB & 4095], x, y, m, invDt, mu))
+    if (h.material) h.material(h.user,v,&mat);
+    if (!prepare54(s, w->index[v.pair.bodyA & 4095], w->index[v.pair.bodyB & 4095], x, y, m, invDt, mat))
         return 0;
     /* remember54 prepends the exact accepted lane, independent of packet fill order. */
     l->slot[ix] = w->bank[w->epoch & 1].head[y] - 1;
@@ -1585,12 +1607,14 @@ static int deliver54(Space *s, int i, int j, Manifold *m, double invDt) {
     if (arm.x || arm.y)
         for (int k = 0; k < m->count; k++)
             m->point[k] = add2(m->point[k], arm);
-    double mu = sqrt((i ? w->shape[i].mu : w->floorMu) * w->shape[j].mu);
-    if (s->life) return visit59(s,x,y,m,invDt,mu);
-    if (s->policy && !s->policy(s->context, pair54(s, x, y), m, &mu))
+    double friction=(i ? w->shape[i].mu : w->floorMu)*w->shape[j].mu;
+    Material59 mat={s->productFriction ? friction : sqrt(friction),
+                    a->restitution*b->restitution,sub2(b->surface,a->surface)};
+    if (s->life) return visit59(s,x,y,m,invDt,mat);
+    if (s->policy && !s->policy(s->context, pair54(s, x, y), m, &mat.mu))
         return 1;
     if (!writable72(s,w->index[a->owner],w->index[b->owner])) return 1;
-    return prepare54(s, w->index[a->owner], w->index[b->owner], x, y, m, invDt, mu);
+    return prepare54(s, w->index[a->owner], w->index[b->owner], x, y, m, invDt, mat);
 }
 #include "row56.h"
 

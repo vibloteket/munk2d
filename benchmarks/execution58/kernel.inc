@@ -72,7 +72,7 @@ static inline void chunk(Motion *v, Block *p, int warm, int lane) {
   if (!warm) {
     Real cap = total * LOAD(p->mu);
     Real next =
-        MIN2(cap, MAX2(-cap, jt - (vt + b * bw - a * aw) * LOAD(p->tm)));
+        MIN2(cap, MAX2(-cap, jt - (vt + b * bw - a * aw + LOAD(p->surface)) * LOAD(p->tm)));
     SAVE(p->jt, next);
     jt = next - jt;
   }
