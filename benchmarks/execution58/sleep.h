@@ -29,3 +29,6 @@ static int sleepPolicy59(Space *s,double seconds,double speed) {
     memset(s->rest,0,sizeof s->rest);
     return 1;
 }
+static int inactive59(const Space *s,int a,int b) {
+    return s->rest[s->w.pose[a].id].asleep || s->rest[s->w.pose[b].id].asleep;
+}

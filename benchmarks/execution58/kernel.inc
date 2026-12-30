@@ -93,5 +93,5 @@ static inline void chunk(Motion *v, Block *p, int warm, int lane) {
 }
 void ENTRY(Motion *v, Block *p, int warm) {
   for (int i = 0; i < p->used; i += N)
-    chunk(v, p, warm, i);
+    if (N != 1 || !(p->sleeping & (1u << i))) chunk(v, p, warm, i);
 }

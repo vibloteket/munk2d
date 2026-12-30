@@ -22,6 +22,11 @@ static void solve58(Space *s, double dt, int iterations) {
   for (int r = 0; r <= iterations; r++) {
     for (int i = 0; i < bank->size; i++) {
       Block *p = &bank->blocks[i];
+      if (p->sleeping) {
+        int live=p->used-__builtin_popcount(p->sleeping);
+        if (live) { lanes58+=live; scalar58(w->vel,p,!r); }
+        continue;
+      }
       if (!r)
         histogram[p->used]++;
 #if defined(AVX58) || defined(NEON58)

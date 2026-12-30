@@ -59,7 +59,7 @@ typedef struct {
 typedef struct {
     Field nx, ny, mu, ta, tb, tm, jt, surface, ia, ib, ka, kb;
     Normal row[2];
-    int a[WIDTH], b[WIDTH], face[WIDTH], used;
+    int a[WIDTH], b[WIDTH], face[WIDTH], used; unsigned sleeping;
 } Block;
 typedef struct {
     /* Direct buckets by B's stable slot, collision chains by A. Offsets index this bank only. */
@@ -286,6 +286,7 @@ static inline int preparePair(World *w, int a, int b, Manifold *m, double invDt)
             return 0;
         ix = w->tail[group] = bank->size++;
         bank->blocks[ix].used = 0;
+        bank->blocks[ix].sleeping = 0;
     }
     Block *p = &bank->blocks[ix];
     int i = p->used++;

@@ -360,11 +360,17 @@ static int reserve79(Space *s){
     return s->extensions!=NULL;
 }
 static int springKind79(const Pivot73 *p){return p->kind==RADIAL76 || p->kind==TORSION76;}
+static void wakeJoint59(Space *s,const Pivot73 *p) {
+    if (!s->sleepTime) return;
+    if (kind72(s,p->bodyA)==DYNAMIC72) wakeSlot59(s,p->bodyA&4095);
+    if (kind72(s,p->bodyB)==DYNAMIC72) wakeSlot59(s,p->bodyB&4095);
+}
 static int bind79(Space *s,PivotId73 id,Hooks79 h){
     int i=lookup73(s,id);if(!i || s->w.locked)return 0;
     Pivot73 *p=s->pivots->dense+i;if(h.law && !springKind79(p))return 0;
     if(!h.pre && !h.post && !h.law){if(!s->extensions)return 1;h.user=NULL;}
     if(!reserve79(s))return 0;
+    wakeJoint59(s,p);
     Hooks79 *old=s->extensions->hooks+p->slot;
     s->extensions->posts+=(h.post!=NULL)-(old->post!=NULL);*old=h;return 1;
 }
@@ -441,6 +447,7 @@ static PivotId73 pivot73(Space *s,Id a,Id b,PivotSpec73 spec){
     q->head=-q->index[k];q->generation[k]++;
     q->index[k]=++q->count;
     q->dense[q->count]=(Pivot73){.bodyA=a,.bodyB=b,.spec=spec,.slot=k};
+    wakeJoint59(s,q->dense+q->count);
     return key73(s,k);
 }
 static int editPivot73(Space *s,PivotId73 id,PivotSpec73 spec){
@@ -448,12 +455,14 @@ static int editPivot73(Space *s,PivotId73 id,PivotSpec73 spec){
     Pivot73 *p=s->pivots->dense+i;
     if(p->kind!=LINEAR75)return 0;
     p->lastAxis=(Vec){0};p->lastSide=p->side=0;p->scalar=0;
+    wakeJoint59(s,p);
     p->spec=spec;p->impulse=p->warm=(Vec){0};p->lastDt=0;
     return 1;
 }
 static int dropPivot73(Space *s,PivotId73 id){
     int i=lookup73(s,id);if (!i || s->w.locked) return 0;
     Pivots73 *q=s->pivots;int k=q->dense[i].slot;
+    wakeJoint59(s,q->dense+i);
     if(s->extensions)release79(s->extensions,k);
     q->dense[i]=q->dense[q->count--];q->index[q->dense[i].slot]=i;
     q->index[k]=0;
@@ -566,6 +575,7 @@ static int editAngular75(Space *s,PivotId73 id,enum Row75 kind,Angular75 z){
     int i=lookup73(s,id);
     if(!i || s->w.locked || !validAngular75(kind,z))return 0;
     Pivot73 *p=s->pivots->dense+i;if(p->kind!=kind)return 0;
+    wakeJoint59(s,p);
     p->angular=z;p->lastDt=p->scalar=p->seed=0;p->lastSide=p->side=SLACK74;
     return 1;
 }
@@ -652,6 +662,7 @@ static PivotId73 rotarySpring76(Space *s,Id a,Id b,Spring76 z){
 static int changeSpring76(Space *s,PivotId73 id,enum Row75 kind,Vec a,Vec b,Spring76 z){
     int i=lookup73(s,id);if(!i || s->w.locked || !validSpring76(kind,a,b,z))return 0;
     Pivot73 *p=s->pivots->dense+i;if(p->kind!=kind)return 0;
+    wakeJoint59(s,p);
     assignSpring76(p,kind,a,b,z);return 1;
 }
 static int editSpring76(Space *s,PivotId73 id,Vec x,Vec y,Spring76 z){
@@ -743,6 +754,7 @@ static int editDrive77(Space *s,PivotId73 id,enum Row75 kind,double q,Drive77 z)
     int i=lookup73(s,id);if(!i)return 0;
     Pivot73 *p=s->pivots->dense+i;double tooth;
     if(p->kind!=kind || !validDrive77(s,p->bodyA,p->bodyB,kind,q,z,&tooth))return 0;
+    wakeJoint59(s,p);
     assignDrive77(p,kind,q,z,tooth);return 1;
 }
 static int editGear77(Space *s,PivotId73 id,double ratio,Drive77 z){return editDrive77(s,id,GEAR77,ratio,z);}
@@ -798,6 +810,7 @@ static PivotId73 groove78(Space *s,Id a,Id b,PivotSpec73 z,Vec end){
 static int editGroove78(Space *s,PivotId73 id,PivotSpec73 z,Vec end){
     int i=lookup73(s,id);if(!i || s->w.locked || !validGroove78(z,end))return 0;
     Pivot73 *p=s->pivots->dense+i;if(p->kind!=GROOVE78)return 0;
+    wakeJoint59(s,p);
     p->spec=z;p->end78=end;p->lastDt=0;p->lastSide=p->side=0;p->impulse=p->warm=(Vec){0};
     return 1;
 }
@@ -966,6 +979,7 @@ static void sweep73(Space *s,double dt,int warm){
     Pivots73 *q=s->pivots;
     for(int i=1;i<=q->count;i++){
         Pivot73 *p=q->dense+i;Vec j;
+        if(s->sleepTime && inactive59(s,p->a,p->b))continue;
         if(p->kind==GROOVE78){solveGroove78(s,p,dt,warm);continue;}
         if(p->kind==GEAR77 || p->kind==RATCHET77){solveDrive77(s,p,dt,warm);continue;}
         if(p->kind==RADIAL76 || p->kind==TORSION76){solveSpring76(s,p,dt,warm);continue;}
@@ -1350,6 +1364,7 @@ static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double inv
             return 0;
         ix = w->tail[group] = bank->size++;
         bank->blocks[ix].used = 0;
+        bank->blocks[ix].sleeping = 0;
     }
     Block *p = &bank->blocks[ix];
     int i = p->used++;
@@ -1572,6 +1587,7 @@ static void finish59(Space *s) {
                 continue;
             int k = slot % WIDTH;
             Block *p = bank->blocks + slot / WIDTH;
+            if(p->sleeping & (1u<<k)) continue;
             Entry59 e = next->list[j];
             double a = p->row[0].lambda.x[k], b = p->row[1].lambda.x[k], jt = p->jt.x[k];
             Vec n = {p->nx.x[k], p->ny.x[k]};
