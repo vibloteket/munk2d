@@ -33,7 +33,7 @@ static void islands59(Space *s,double dt) {
         Rest59 *z=s->rest+k;
         Motion v=w->vel[i];
         int driven=s->updates && (s->updates->slot[k].fn || nonzero71(s->updates->load[k]));
-        if(z->active || busy[i] || driven || hypot(v.v.x,v.v.y)>s->idleSpeed || fabs(v.w)>s->idleSpeed)
+        if(z->active || s->mass[i].position || busy[i] || driven || hypot(v.v.x,v.v.y)>s->idleSpeed || fabs(v.w)>s->idleSpeed)
             z->idle=0;
         else z->idle+=dt;
         z->active=0;

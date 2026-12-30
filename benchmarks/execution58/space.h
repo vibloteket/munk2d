@@ -37,11 +37,15 @@ typedef struct {
     double restitution;
     Vec surface;
 } Child;
+typedef struct { Vec origin; double angle; } Frame59;
+typedef Frame59 (*Position59)(void *,Id,Frame59,Motion,double);
 typedef struct {
     double im, ii;
     int children;
     enum Kind72 kind;
     Vec center;
+    Position59 position;
+    void *positionUser;
 } Mass;
 typedef struct {
     Id bodyA, bodyB, shapeA, shapeB;
@@ -1458,6 +1462,16 @@ static void integrate54(Space *s,double dt,int iterations){
         if (s->mass[i].kind==STATIC72) continue;
         if (s->rest[p->id].asleep) { w->vel[i]=(Motion){0}; continue; }
         Motion z = w->vel[i];
+        Mass *mass=s->mass+i;
+        if(mass->position) {
+            Frame59 f={origin59(s,i),p->angle};
+            f=mass->position(mass->positionUser,id54(s,0,p->id),f,z,dt);
+            Vec u={cos(f.angle),sin(f.angle)}, center=add2(f.origin,arm73(u,mass->center));
+            // Invalid custom output falls back to ordinary integration.
+            if(saneVec(center) && isfinite(f.angle)) {
+                p->p=center; p->angle=f.angle; p->u=u; continue;
+            }
+        }
         p->p = add2(p->p, scale2(z.v, dt));
         p->angle += z.w * dt;
         p->u = (Vec){cos(p->angle), sin(p->angle)};

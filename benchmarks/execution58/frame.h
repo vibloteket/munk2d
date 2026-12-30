@@ -30,3 +30,12 @@ static int center59(Space *s,Id id,Vec center) {
     int i=s?row54(s,id,0):0;
     return i && frame59(s,id,origin59(s,i),s->w.pose[i].angle,center);
 }
+static int position59(Space *s,Id id,Position59 fn,void *user) {
+    if(!s || s->w.locked) return 0;
+    int i=row54(s,id,0);
+    if(!i || s->mass[i].kind==STATIC72) return 0;
+    wakeSlot59(s,s->w.pose[i].id);
+    s->mass[i].position=fn;
+    s->mass[i].positionUser=fn?user:NULL;
+    return 1;
+}
