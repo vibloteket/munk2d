@@ -3,12 +3,12 @@
 typedef struct {
     int n;
     Vec v[MAXV];
-    double radius, im, ii, mu;
+    double radius, im, ii, mu, bevel;
 } Shape;
 typedef struct {
     int n;
     Vec v[MAXV], normal[MAXV];
-    double radius;
+    double radius, bevel;
 } Hull;
 static inline double cross(Vec u, Vec v) { return u.x * v.y - u.y * v.x; }
 static inline Vec unit(Vec v) { return scale2(v, 1 / sqrt(dot2(v, v))); }
@@ -48,6 +48,7 @@ static inline Shape rectShape(double x, double y, double mass, double mu) {
 static inline void orient(Hull *h, const Shape *s, Vec u) {
     h->n = s->n;
     h->radius = s->radius;
+    h->bevel = s->bevel;
     for (int i = 0; i < s->n; i++)
         h->v[i] = add2(scale2(u, s->v[i].x), scale2(perp(u), s->v[i].y));
     for (int i = 0; i < s->n; i++)
@@ -358,7 +359,9 @@ static inline int clip21(unsigned *code,const Hull *r,const Hull *s,Vec d,double
 }
 
 
+#include "rounded.h"
 static inline int search13(unsigned *face, const Hull *a, const Hull *b, Vec d, double skin, Manifold *m) {
+    if (special59(a) || special59(b)) return contact59(a,b,d,skin,m);
     if (!a->n || !b->n)
         return roundPair(a, b, d, skin, m);
     double best = -INFINITY;
@@ -401,6 +404,7 @@ static inline int plane(const Hull *a, double y, double skin, Manifold *m) {
     m->count = 0;
     for (int i = 0; i < 2; i++) {
         Vec p = a->v[i ? l : k];
+        p.y -= a->bevel;
         double g = y + p.y;
         if (g <= skin) {
             int j = m->count++;

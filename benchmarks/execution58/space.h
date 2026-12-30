@@ -1207,7 +1207,10 @@ static int validate54(Spec54 *p) {
         for (int j = 0; j < g.n; j++)
             if (!saneVec(g.v[j]))
                 return 0;
-        p->geometry = polygon(g.v, g.n, 1, g.mu);
+        if (g.n == 2) {
+            if (g.v[0].x != -g.v[1].x || g.v[0].y != -g.v[1].y) return 0;
+            p->geometry = segment59(g.v[1],g.bevel,g.mu);
+        } else p->geometry = rounded59(polygon(g.v,g.n,1,g.mu),g.bevel);
     }
     g = p->geometry;
     return g.radius > 0 && g.radius <= 1e6 && g.ii > 0 && isfinite(g.ii);

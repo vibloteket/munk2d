@@ -11,6 +11,7 @@ static inline void invalidate13(World *w){ADD21(clears,1);memset(w->hints,0,size
 /* Keep C14's storage, hash and lifecycle. No feature or result crosses a key mismatch. */
 static inline int query13(World *w,unsigned x,unsigned y,Vec d,double skin,Manifold *m){
     const Hull *a=w->hull+x,*b=w->hull+y;
+    if (special59(a) || special59(b)) return contact59(a,b,d,skin,m);
 #if PROBE
     Manifold check={0};uint64_t before=axes;
     int ref=collide(a,b,d,skin,&check);

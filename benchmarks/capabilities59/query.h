@@ -14,7 +14,7 @@ static double distance59(const Hull *h, Vec q) {
         Vec d = sub2(r, scale2(e,t));
         best = fmin(best, hypot(d.x,d.y));
     }
-    return inside ? -best : best;
+    return (inside && h->n>2 ? -best : best) - h->bevel;
 }
 
 typedef struct { Id shape; double distance; } PointHit59;
