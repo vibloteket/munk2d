@@ -19,7 +19,7 @@ static void origin(int hz,enum Kind72 kind) {
         Load71 load; CHECK(getLoad71(s,b,&load)); NEAR(load.torque,1);
         CHECK(setLoad71(s,b,(Load71){0}));
     }
-    CHECK(step84(s,1./hz,8));
+    CHECK(step84(s,1./hz,hz/8));
     double t=.7+v.w/hz;
     Vec now=origin59(s,i);
     NEAR(now.x,o.x+v.v.x/hz+1.5*(cos(.7)-cos(t))+2.5*(sin(.7)-sin(t)));
@@ -38,7 +38,7 @@ static void rotation(int hz,int separate) {
     for(int k=0;k<4;k++) {
         double x=separate?33.5:33.375;
         if(k==2) CHECK(frame59(s,b,(Vec){x,x},pi*1.25,(Vec){0}));
-        CHECK(step84(s,1./hz,8));
+        CHECK(step84(s,1./hz,hz/8));
         CHECK(s->stats.sensed==(k<2 || !separate));
     }
     Event e[2];

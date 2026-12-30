@@ -33,11 +33,11 @@ static void run(int hz) {
     CHECK(attach54(s,a,diskSpec));
     diskSpec.sensor=0; diskSpec.offset.y=0;
     CHECK(attach54(s,b,diskSpec));
-    CHECK(!step84(s,1./hz,8) && s->result.status==GROW55);
+    CHECK(!step84(s,1./hz,hz/8) && s->result.status==GROW55);
     CHECK(budget55(s,4));
     for(int k=0;k<2;k++) {
         c.count=0;
-        CHECK(step84(s,1./hz,8) && c.count==2);
+        CHECK(step84(s,1./hz,hz/8) && c.count==2);
         CHECK(c.rows[0].sensor!=c.rows[1].sensor);
         for(int i=0;i<2;i++) {
             Row r=c.rows[i];

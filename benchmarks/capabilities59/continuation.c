@@ -15,7 +15,7 @@ static void replay(int hz) {
     CHECK(attach54(s,c,(Spec54){disk(.75,1,0),{0},everyone,1}));
     PivotId73 j=motor75(s,c,b,-3,10);
     CHECK(j.value && collideBodies79(s,j,1) && velocity70(s,b,wind,NULL));
-    CHECK(step84(s,1./hz,8));
+    CHECK(step84(s,1./hz,hz/8));
     NEAR(s->w.vel[row54(s,b,0)].v.x,2./hz);
     CHECK(setLoad71(s,b,(Load71){{4,0},0}));
     Space *snap=fork59(s), *r=fork59(snap);
@@ -25,7 +25,7 @@ static void replay(int hz) {
     CHECK(drain54(s,x,8)==1 && drain54(r,y,8)==1);
     CHECK(y[0].reason==BEGIN54 && y[0].pair.shapeA==remap59(r,x[0].pair.shapeA));
     for(int i=0;i<hz;i++) {
-        CHECK(step84(s,1./hz,8) && step84(r,1./hz,8));
+        CHECK(step84(s,1./hz,hz/8) && step84(r,1./hz,hz/8));
         if(!i) {
             CHECK(r->stats.warm && s->stats.warm);
             NEAR(r->w.vel[row54(r,remap59(r,b),0)].v.x,8./hz);
@@ -36,6 +36,6 @@ static void replay(int hz) {
         }
         CHECK(s->stats.solved==r->stats.solved && s->stats.warm==r->stats.warm);
     }
-    CHECK(close54(s) && step84(r,1./hz,8) && close54(r));
+    CHECK(close54(s) && step84(r,1./hz,hz/8) && close54(r));
 }
 int main(void) {select58(0);replay(64);replay(128);}

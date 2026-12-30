@@ -38,7 +38,7 @@ static void trial(int hz,int kind,int endpoint,int mode,double gap,double angle)
     CHECK(last);
     memset(candidate,0,sizeof candidate);
     preCount=postCount=0; reject=mode==REJECT;
-    CHECK(step84(s,1./hz,6));
+    CHECK(step84(s,1./hz,hz/8));
     int overlap=gap<0 && mode!=FILTER;
     CHECK(!missing(overlap));
     CHECK(!candidate[1][2] && !candidate[2][3] && candidate[1][3]<=1);
@@ -69,7 +69,7 @@ static void crossing(int hz,int slices) {
     CHECK(query59(s,q,&h,1)==1 && h.fraction==.375 && h.normal.y==1);
     int contacts=0;
     for(int i=0;i<slices;i++) {
-        CHECK(step84(s,1./(hz*slices),6));
+        CHECK(step84(s,1./(hz*slices),hz/8));
         contacts+=s->stats.solved;
     }
     double y=s->w.pose[row54(s,b,0)].p.y;

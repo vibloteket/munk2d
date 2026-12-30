@@ -31,11 +31,11 @@ int main(void) {
         a.body=body54(s,(Vec){0,.5},0,(Motion){{0,-1},0},1,1);
         Spec54 spec={disk(.5,1,0),{0},everyone,0};
         a.shape=attach54(s,a.body,spec);
-        CHECK(step84(s,1./hz,8) && a.phase==3);
+        CHECK(step84(s,1./hz,hz/8) && a.phase==3);
         CHECK(detach54(s,a.pending) && a.phase==4 && dropBody54(s,a.body));
         Id next=body54(s,(Vec){0,3},0,(Motion){0},1,1);
         CHECK(next && next!=a.body && attach54(s,next,spec));
-        CHECK(!detach54(s,a.pending) && step84(s,1./hz,8) && !s->stats.hits);
+        CHECK(!detach54(s,a.pending) && step84(s,1./hz,hz/8) && !s->stats.hits);
         CHECK(close54(s));
     }
 }

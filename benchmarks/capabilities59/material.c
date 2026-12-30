@@ -26,7 +26,7 @@ static void impact(int hz,int native,int edit,int box,int swap) {
         CHECK(attach54(s,base,belt));
         if(!swap) CHECK(attach54(s,bodies[i],object));
     }
-    CHECK(step84(s,1./hz,16));
+    CHECK(step84(s,1./hz,hz/8));
     CHECK(edits==(edit?4:0) && s->stats.solved==4);
     CHECK((vectors>before)==!!enabled);
     for(int i=0;i<4;i++) {

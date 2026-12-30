@@ -45,7 +45,7 @@ static void trial(int hz,enum JointKind79 kind) {
     CHECK(id.value && bind79(s,id,(Hooks79){&l,before,after,custom?law:NULL}));
     CHECK(!dropBody54(s,b));
     for(int i=0;i<3*hz;i++) {
-        CHECK(step84(s,1./hz,8));
+        CHECK(step84(s,1./hz,hz/8));
         if(!i && kind==MOTOR_KIND79) NEAR(s->w.vel[row54(s,b,0)].w,-32./hz);
     }
     CHECK(l.post==3*hz && l.law==custom*l.post);
@@ -64,7 +64,7 @@ static void trial(int hz,enum JointKind79 kind) {
     case GROOVE_KIND79:NEAR(p.p.x,.5);NEAR(p.p.y,0);break;
     }
     CHECK(dropPivot73(s,id) && !dropPivot73(s,id) && dropBody54(s,b));
-    CHECK(step84(s,1./hz,8) && l.pre==3*hz && close54(s));
+    CHECK(step84(s,1./hz,hz/8) && l.pre==3*hz && close54(s));
 }
 int main(void) {
     select58(0);

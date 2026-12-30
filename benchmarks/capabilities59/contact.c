@@ -12,7 +12,7 @@ int main(void) {
         CHECK(s && track59(s,(Hooks59){.contact=change}));
         Id b=body54(s,(Vec){0,.5},0,(Motion){{0,-1},0},1,1);
         CHECK(attach54(s,b,(Spec54){disk(.5,1,0),{0},everyone,0}));
-        CHECK(step84(s,1./hz,6));
+        CHECK(step84(s,1./hz,hz/8));
         Motion v=s->w.vel[row54(s,b,0)];
         double j=(1+.2*.01*hz)/1.25;
         NEAR(v.v.y,j-1); NEAR(v.w,.5*j);

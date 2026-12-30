@@ -22,7 +22,7 @@ static void land(int hz,double bevel,int box) {
     Shape b=box?rounded59(rectShape(.5,.375,1,.5),.125):disk(.5,1,.5);
     CHECK(attach54(s,ground,(Spec54){a,{0},everyone,0}));
     CHECK(attach54(s,body,(Spec54){b,{0},everyone,0}));
-    for(int i=0;i<2*hz;i++) CHECK(step84(s,1./hz,6));
+    for(int i=0;i<2*hz;i++) CHECK(step84(s,1./hz,hz/8));
     int k=row54(s,body,0);
     CHECK(fabs(s->w.pose[k].p.y-.5-bevel)<.02 && fabs(s->w.vel[k].v.y)<.02);
     CHECK(close54(s));
