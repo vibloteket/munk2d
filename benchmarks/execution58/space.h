@@ -41,6 +41,7 @@ typedef struct {
     double im, ii;
     int children;
     enum Kind72 kind;
+    Vec center;
 } Mass;
 typedef struct {
     Id bodyA, bodyB, shapeA, shapeB;
@@ -269,6 +270,7 @@ static int forceLocal71(Space *s,Id id,Vec f,Vec offset) {
     Vec u=s->w.pose[i].u;
     Vec world=add2(scale2(u,f.x),scale2(perp(u),f.y));
     // Rotation preserves the cross product. Never round-trip via a translated point.
+    offset=sub2(offset,s->mass[i].center);
     return addLoad71(s,id,(Load71){world,offset.x*f.y-offset.y*f.x});
 }
 static Motion default70(Input70 in) {
@@ -482,6 +484,7 @@ static int linked73(const Space *s,Id body){
     return 0;
 }
 static Vec arm73(Vec u,Vec local){return add2(scale2(u,local.x),scale2(perp(u),local.y));}
+#include "frame.h"
 static Vec limit73(Vec v,double cap){
     if (isinf(cap)) return v;
     double m=fmax(fabs(v.x),fabs(v.y));if (!m) return v;
@@ -681,7 +684,7 @@ static int prepareSpring76(Space *s,Pivot73 *p,double dt){
     Pose a=s->w.pose[p->a],b=s->w.pose[p->b];
     Mass ma=s->mass[p->a],mb=s->mass[p->b];double coordinate,w;
     if(p->kind==RADIAL76){
-        p->ra=arm73(a.u,p->spring.localA);p->rb=arm73(b.u,p->spring.localB);
+        p->ra=lever59(s,&a,p->spring.localA);p->rb=lever59(s,&b,p->spring.localB);
         Vec delta=add2(sub2(b.p,a.p),sub2(p->rb,p->ra));
         if(!saneVec(delta))return 0;
         Vec n=p->axis=direction76(p,delta);
@@ -819,7 +822,7 @@ static int inward78(int side,double jt){
 }
 static int prepareGroove78(const Space *s,Pivot73 *p,double dt){
     Pose a=s->w.pose[p->a],b=s->w.pose[p->b];PivotSpec73 z=p->spec;
-    Vec start=arm73(a.u,z.localA),end=arm73(a.u,p->end78),rb=p->rb=arm73(b.u,z.localB);
+    Vec start=lever59(s,&a,z.localA),end=lever59(s,&a,p->end78),rb=p->rb=lever59(s,&b,z.localB);
     Vec d=sub2(end,start);double m=fmax(fabs(d.x),fabs(d.y));
     if(!saneVec(d) || !saneVec(rb) || !m)return 0;
     Vec unitAxis={d.x/m,d.y/m};
@@ -884,7 +887,7 @@ static int preparePivots73(Space *s,double dt){
         }
         PivotSpec73 z=p->spec;
         Pose x=w->pose[a],y=w->pose[b];
-        Vec r=p->ra=arm73(x.u,z.localA),t=p->rb=arm73(y.u,z.localB);
+        Vec r=p->ra=lever59(s,&x,z.localA),t=p->rb=lever59(s,&y,z.localB);
         Vec delta=add2(sub2(y.p,x.p),sub2(t,r));
         double im=s->mass[a].im+s->mass[b].im,ka=s->mass[a].ii,kb=s->mass[b].ii;
         if(p->hi>0){
@@ -1504,7 +1507,7 @@ static int preflight55(Space *s) {
         Pose *p = w->pose + w->index[b->owner];
         Manifold m = {0};
         s->pre.shapes++;
-        b->arm = add2(scale2(p->u, b->local.x), scale2(perp(p->u), b->local.y));
+        b->arm = lever59(s,p,b->local);
         b->center = add2(p->p, b->arm);
         orient(w->hull + j, w->shape + j, p->u);
         double x = b->center.x * scale, y = b->center.y * scale;
@@ -1644,7 +1647,7 @@ static int ordinaryPre(Space *s) {
         Pose *p = w->pose + w->index[b->owner];
         Manifold m = {0};
         s->pre.shapes++;
-        Vec off = add2(scale2(p->u, b->local.x), scale2(perp(p->u), b->local.y));
+        Vec off = lever59(s,p,b->local);
         b->center = add2(p->p, off);
         orient(w->hull + j, w->shape + j, p->u);
         double x = b->center.x * scale, y = b->center.y * scale;
@@ -1685,7 +1688,7 @@ static int fit59(Space *s) {
         Child *b = s->child + j;
         Pose *p = &w->pose[w->index[b->owner]];
         Manifold m = {0};
-        b->arm = add2(scale2(p->u, b->local.x), scale2(perp(p->u), b->local.y));
+        b->arm = lever59(s,p,b->local);
         b->center = add2(p->p, b->arm);
         orient(w->hull + j, w->shape + j, p->u);
         double x = b->center.x * scale, y = b->center.y * scale;
@@ -1746,7 +1749,7 @@ static int ordinaryScan(Space *s, double dt) {
         Pose *p = &w->pose[w->index[b->owner]];
         Manifold m = {0};
         s->stats.shapes++;
-        b->arm = add2(scale2(p->u, b->local.x), scale2(perp(p->u), b->local.y));
+        b->arm = lever59(s,p,b->local);
         b->center = add2(p->p, b->arm);
         orient(w->hull + j, w->shape + j, p->u);
         double x = b->center.x * scale, y = b->center.y * scale;
@@ -1837,7 +1840,7 @@ static int scan54(Space *s, double dt) {
         Manifold m = {0};
         s->stats.shapes++;
         if (!s->sensor) {
-        b->arm = add2(scale2(p->u, b->local.x), scale2(perp(p->u), b->local.y));
+        b->arm = lever59(s,p,b->local);
         b->center = add2(p->p, b->arm);
         orient(w->hull + j, w->shape + j, p->u);
         double x = b->center.x * scale, y = b->center.y * scale;
@@ -1942,7 +1945,7 @@ static int stage66(Space *s) {
         Pose *p=w->pose+w->index[b->owner];
         Manifold m={0};
         if(q && !setFailed) s->pre.shapes++;
-        b->arm=add2(scale2(p->u,b->local.x),scale2(perp(p->u),b->local.y));
+        b->arm=lever59(s,p,b->local);
         b->center=add2(p->p,b->arm);
         orient(w->hull + j, w->shape + j, p->u);
         double x=b->center.x*scale,y=b->center.y*scale;

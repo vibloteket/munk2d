@@ -28,7 +28,7 @@ static int points59(const Space *s, Vec point, double limit, Filter filter,
         const Child *c = &s->child[i];
         if ((!sensors && c->sensor) || !allowed54(filter,c->filter)) continue;
         const Pose *p = &s->w.pose[s->w.index[c->owner]];
-        Vec arm = add2(scale2(p->u,c->local.x), scale2(perp(p->u),c->local.y));
+        Vec arm = lever59(s,p,c->local);
         Hull h;
         orient(&h, &s->w.shape[i], p->u);
         double d = distance59(&h, sub2(sub2(point,p->p),arm));
@@ -124,7 +124,7 @@ static int query59(const Space *s, Query59 q, Hit59 *out, int capacity) {
         Hit59 hit={.shape=id54(s,1,c->slot)};
         if (hit.shape==q.exclude || (!q.sensors && c->sensor) || !allowed54(q.filter,c->filter)) continue;
         const Pose *p=&s->w.pose[s->w.index[c->owner]];
-        Vec arm=add2(scale2(p->u,c->local.x),scale2(perp(p->u),c->local.y));
+        Vec arm=lever59(s,p,c->local);
         Vec center=add2(p->p,arm);
         Hull h;
         orient(&h,&s->w.shape[i],p->u);
