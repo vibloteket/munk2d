@@ -1,0 +1,41 @@
+allow 0 legacy -1 new -1
+allow 1 legacy 0.75 new 0.75
+native CPU us mode 0 1.974
+native CPU us mode 0 2.655
+native CPU us mode 0 2.255
+native CPU us mode 0 1.887
+native CPU us mode 0 1.907
+native CPU us mode 1 5.891
+native CPU us mode 1 5.862
+native CPU us mode 1 5.875
+native CPU us mode 1 5.876
+native CPU us mode 1 5.871
+native CPU us mode 2 5.594
+native CPU us mode 2 5.550
+native CPU us mode 2 5.510
+native CPU us mode 2 5.506
+native CPU us mode 2 5.511
+Linux-6.12.117+deb13-amd64-x86_64-with-glibc2.42 3.15.3 (main, Dec 15 2026, 20:44:05) [Clang 23.1.3 ] 7.4.0 2.4.1-47e051689dcd747ad0cc329669d0768767279101 2.1.1
+PASS migration False [1, "ball", 0.015625, 0.484375, 0.0, -1.0]
+PASS migration True [1, "ball", 0.015625, 0.51171875, 0.0, 0.75]
+PASS exception cleanup
+Python wall us mode 0 2.196
+Python wall us mode 0 2.155
+Python wall us mode 0 2.143
+Python wall us mode 0 2.229
+Python wall us mode 0 2.213
+Python wall us mode 1 25.179
+Python wall us mode 1 25.266
+Python wall us mode 1 25.122
+Python wall us mode 1 25.33
+Python wall us mode 1 27.638
+Python wall us mode 2 6.535
+Python wall us mode 2 6.492
+Python wall us mode 2 6.795
+Python wall us mode 2 6.864
+Python wall us mode 2 6.454
+Python wall us mode 3 8.167
+Python wall us mode 3 8.17
+Python wall us mode 3 8.155
+Python wall us mode 3 8.098
+Python wall us mode 3 8.156
