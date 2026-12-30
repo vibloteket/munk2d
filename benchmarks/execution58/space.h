@@ -1131,13 +1131,14 @@ typedef struct { double mu, restitution; Vec relativeSurface; } Material59;
 typedef struct {
     Pair pair;
     Manifold m;
-    int predictive;
+    int predictive, first;
 } Visit59;
 typedef struct {
     Pair pair;
     Vec n, onB;
     double normal[2], tangent, mu;
     int count, predictive;
+    double energy;
 } Post59;
 typedef struct {
     void *user;
@@ -1147,6 +1148,7 @@ typedef struct {
     void (*end)(void *, Pair, enum Reason);
     void (*material)(void *, Visit59, Material59 *);
     Manifold (*contact)(void *, Visit59);
+    void (*sensor)(void *,Visit59);
 } Hooks59;
 /* Slots stay directed for notification; lookup is unordered. Mutation unlinks before reuse. */
 typedef struct {
@@ -1393,6 +1395,7 @@ static inline int pack58(Space *s,int a,int b,int x,int y,Manifold *m,double inv
     p->nx.x[i] = n.x;
     p->ny.x[i] = n.y;
     p->mu.x[i] = mu;
+    p->elasticity.x[i]=mat.restitution;
     p->surface.x[i] = dot2(t,mat.relativeSurface);
     if (!isfinite(p->surface.x[i])) return 0;
     p->ia.x[i] = ia;
@@ -1507,6 +1510,14 @@ static int observe55(Space *s, int i, int j, const Manifold *m) {
         s->result.status = SET55;
         return 0;
     }
+    if(s->life && s->life->hooks.sensor) {
+        int x=s->child[i].slot,y=s->child[j].slot;
+        Visit59 v={.pair=pair54(s,x,y),.m=*m,
+            .first=!has54(q->sets+q->current,x<y?x:y,x<y?y:x)};
+        Vec arm=s->child[i?i:j].arm;
+        for(int k=0;k<m->count;k++) v.m.point[k]=add2(m->point[k],arm);
+        s->life->hooks.sensor(s->life->hooks.user,v);
+    }
     s->pre.overlaps++;
     return 1;
 }
@@ -1577,6 +1588,7 @@ static int visit59(Space *s, int x, int y, Manifold *m, double invDt, Material59
         v.m.point[i] = m->point[i];
         v.m.gap[i] = m->gap[i];
     }
+    v.first=!prior;
     int ignored = prior ? prior->ignored : h.begin && !h.begin(h.user, v);
     int allowed = !h.pre || h.pre(h.user, v, ignored, &mat.mu);
     if (allowed && !ignored && h.contact) {
@@ -1618,7 +1630,10 @@ static void finish59(Space *s) {
             Entry59 e = next->list[j];
             double a = p->row[0].lambda.x[k], b = p->row[1].lambda.x[k], jt = p->jt.x[k];
             Vec n = {p->nx.x[k], p->ny.x[k]};
-            h.post(h.user, (Post59){.pair = pair54(s, e.x, e.y),
+            double elasticity=p->elasticity.x[k], loss=a*a/p->row[0].inv.x[k];
+            if(p->row[1].inv.x[k]>0) loss+=b*b/p->row[1].inv.x[k];
+            loss=loss*((1-elasticity)/(1+elasticity))+jt*jt/p->tm.x[k];
+            h.post(h.user, (Post59){.energy=loss,.pair = pair54(s, e.x, e.y),
                                     .n = n,
                                     .onB = add2(scale2(n, a + b), scale2(perp(n), jt)),
                                     .normal = {a, b},

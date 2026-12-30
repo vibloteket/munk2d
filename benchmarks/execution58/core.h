@@ -57,7 +57,7 @@ typedef struct {
     Field a, b, inv, target, lambda;
 } Normal;
 typedef struct {
-    Field nx, ny, mu, ta, tb, tm, jt, surface, ia, ib, ka, kb;
+    Field nx, ny, mu, ta, tb, tm, jt, surface, elasticity, ia, ib, ka, kb;
     Normal row[2];
     int a[WIDTH], b[WIDTH], face[WIDTH], used; unsigned sleeping;
 } Block;
