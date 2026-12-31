@@ -4,7 +4,7 @@ All 20 ordinary cases met the declared limits at 15 and 300 simulated seconds in
 
 ## Reproduction
 
-Base: 2.4.1 `47e051689dcd747ad0cc329669d0768767279101` plus #41 `f01b930` and the #43 patch. Only tests change. Reference: Linux x86-64, GCC 15.2, Bun 1.4.5, doubles. From the repository root:
+Engine pin: master `cc2905137d07a5c0e55ac6cce9236bfbc760fe37`; apply this test-only patch. Reference: Linux x86-64, GCC 15.2, Bun 1.5.0, doubles. From the repository root:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-ffp-contract=off \
@@ -57,4 +57,6 @@ Original scalar values. At 10⁹ each 10⁻⁵ increment rounds to 84 binary64 s
 
 Header: protocol, Hz, iterations, seconds, modes. Each row: mode, scene, scale, origin, boost, quantize flag, ending tick, cumulative post-solve count, cumulative packet steps, end-of-window mean pair energy ratio, then `(peak, first tick attaining peak)` for position, velocity, absolute relative energy error, pin gap, depth, rest speed, rest spin, rest depth, rest pin gap and travel error fraction. Ticks are absolute and one-based. An unused metric is `(0,0)`. Peaks reset every 3,600 ticks. The JSON summary retains per-case worst ticks and first/final window energy ratios. Raw rows preserve intermediate trends.
 
-Reference checks: 63 short and 1,260 long windows, including all six negative-control runs. All 441 packet-scalar rows matched AVX2 apart from mode. The AVX2-disabled build reproduced all 441 original-scalar rows. The pre-existing #41 equal-duration CSV and summary were unchanged byte for byte; all 28 CTests passed. The ten checker mutations were rejected. No mobile, worker, alternate timestep or performance claims follow from these runs.
+Reference checks: 63 short and 1,260 long windows, including all six negative-control runs. All 441 packet-scalar rows matched AVX2 apart from mode. The AVX2-disabled build reproduced all 441 original-scalar rows. The pre-existing #41 equal-duration CSV and summary were unchanged byte for byte; all 32 CTests passed in each build. The ten checker mutations were rejected. No mobile, worker, alternate timestep or performance claims follow from these runs.
+
+The [failure triage](../benchmarks/precision/README.md) is a separate untimed replay of the original #48 and #46 pins and limits. It does not change the v1 precision matrix. Fresh short/long CSVs and checker output are archived with the triage; `bash tests/replay-precision.sh NEW_OUTPUT_DIR` reproduces the suite, including a byte-identical check against #41's archived equal-duration run (requires the #41 evidence commit).
