@@ -143,6 +143,7 @@ cpSpaceInit(cpSpace *space)
 	space->idleSpeedThreshold = 0.0f;
 	
 	space->arbiters = cpArrayNew(0);
+	space->wokenArbiters = NULL;
 	space->pooledArbiters = cpArrayNew(0);
 	
 	space->contactBuffersHead = NULL;
@@ -154,6 +155,9 @@ cpSpaceInit(cpSpace *space)
 	space->collisionHandlers = cpHashSetNew(0, (cpHashSetEqlFunc)handlerSetEql);
 	
 	space->postStepCallbacks = cpArrayNew(0);
+	space->manualSleepPending = cpFalse;
+	space->sleepCheckPending = cpFalse;
+	space->refreshOnWake = cpFalse;
 	space->skipPostStep = cpFalse;
 	
 	cpBody *staticBody = cpBodyInit(&space->_staticBody, 0.0f, 0.0f);
@@ -169,12 +173,10 @@ cpSpaceNew(void)
 	return cpSpaceInit(cpSpaceAlloc());
 }
 
-static void cpBodyActivateWrap(cpBody *body, void *unused){cpBodyActivate(body);}
-
 void
 cpSpaceDestroy(cpSpace *space)
 {
-	cpSpaceEachBody(space, (cpSpaceBodyIteratorFunc)cpBodyActivateWrap, NULL);
+	cpSpaceWakeAll(space);
 	
 	cpSpatialIndexFree(space->staticShapes);
 	cpSpatialIndexFree(space->dynamicShapes);
@@ -189,6 +191,7 @@ cpSpaceDestroy(cpSpace *space)
 	cpHashSetFree(space->cachedArbiters);
 	
 	cpArrayFree(space->arbiters);
+	cpArrayFree(space->wokenArbiters);
 	cpArrayFree(space->pooledArbiters);
 	
 	if(space->allocatedBuffers){
@@ -243,10 +246,7 @@ cpSpaceSetGravity(cpSpace *space, cpVect gravity)
 	space->gravity = gravity;
 	
 	// Wake up all of the bodies since the gravity changed.
-	cpArray *components = space->sleepingComponents;
-	for(int i=0; i<components->num; i++){
-		cpBodyActivate((cpBody *)components->arr[i]);
-	}
+	cpSpaceWakeAll(space);
 }
 
 cpFloat
@@ -283,7 +283,9 @@ cpSpaceGetSleepTimeThreshold(const cpSpace *space)
 void
 cpSpaceSetSleepTimeThreshold(cpSpace *space, cpFloat sleepTimeThreshold)
 {
+	cpAssertHard(sleepTimeThreshold >= 0, "Sleep time threshold must be non-negative.");
 	space->sleepTimeThreshold = sleepTimeThreshold;
+	if(sleepTimeThreshold == INFINITY) cpSpaceWakeAll(space);
 }
 
 cpFloat
@@ -411,7 +413,12 @@ cpSpaceAddShape(cpSpace *space, cpShape *shape)
 	cpShapeUpdate(shape, body->transform);
 	cpSpatialIndexInsert(isStatic ? space->staticShapes : space->dynamicShapes, shape, shape->hashid);
 	shape->space = space;
-		
+	if(isStatic && space->sleepingComponents->num){
+		cpSpaceLock(space);
+		cpSpaceActivateShapeOverlaps(space, shape);
+		cpSpaceUnlock(space, cpFalse);
+	}
+
 	return shape;
 }
 
@@ -422,7 +429,7 @@ cpSpaceAddBody(cpSpace *space, cpBody *body)
 	cpAssertHard(!body->space, "You have already added this body to another space. You cannot add it to a second.");
 	cpAssertSpaceUnlocked(space);
 	
-	cpArrayPush(cpSpaceArrayForBodyType(space, cpBodyGetType(body)), body);
+	cpSpacePushBody(cpSpaceArrayForBodyType(space, cpBodyGetType(body)), body);
 	body->space = space;
 	
 	return body;
@@ -475,13 +482,15 @@ cachedArbitersFilter(cpArbiter *arb, struct arbiterFilterContext *context)
 			arb->state = CP_ARBITER_STATE_INVALIDATED;
 
 			const cpCollisionHandler *handlers [] = { arb->handlerAB, arb->handlerBA, arb->handlerA, arb->handlerB, &context->space->globalHandler};
-			for (int i=0; i<5; i++){
-				handlers[i]->separateFunc(arb, context->space, handlers[i]->userData);	
+			for(int i=0; i<5; i++){
+				if(i%2 != 0) arb->swapped = !arb->swapped;
+				handlers[i]->separateFunc(arb, context->space, handlers[i]->userData);
+				if(i%2 != 0) arb->swapped = !arb->swapped;
 			}
 		}
 		
 		cpArbiterUnthread(arb);
-		cpArrayDeleteObj(context->space->arbiters, arb);
+		cpSpaceRemoveArbiterFromArray(context->space, arb);
 		cpArrayPush(context->space->pooledArbiters, arb);
 		
 		return cpFalse;
@@ -509,15 +518,21 @@ cpSpaceRemoveShape(cpSpace *space, cpShape *shape)
 	cpBool isStatic = (cpBodyGetType(body) == CP_BODY_TYPE_STATIC);
 	if(isStatic){
 		cpBodyActivateStatic(body, shape);
+		// Sensors and pre-solve rejections are not part of the contact graph.
+		cpSpaceLock(space);
+		cpSpaceActivateShapeOverlaps(space, shape);
+		cpSpaceUnlock(space, cpFalse);
 	} else {
 		cpBodyActivate(body);
 	}
 
-	cpBodyRemoveShape(body, shape);
-	cpSpaceFilterArbiters(space, body, shape);
-	cpSpatialIndexRemove(isStatic ? space->staticShapes : space->dynamicShapes, shape, shape->hashid);
-	shape->space = NULL;
-	shape->hashid = 0;
+	cpSpaceLock(space); {
+		cpBodyRemoveShape(body, shape);
+		cpSpaceFilterArbiters(space, body, shape);
+		cpSpatialIndexRemove(isStatic ? space->staticShapes : space->dynamicShapes, shape, shape->hashid);
+		shape->space = NULL;
+		shape->hashid = 0;
+	} cpSpaceUnlock(space, cpTrue);
 }
 
 void
@@ -531,7 +546,7 @@ cpSpaceRemoveBody(cpSpace *space, cpBody *body)
 	
 	cpBodyActivate(body);
 //	cpSpaceFilterArbiters(space, body, NULL);
-	cpArrayDeleteObj(cpSpaceArrayForBodyType(space, cpBodyGetType(body)), body);
+	cpSpaceRemoveBodyFromArray(cpSpaceArrayForBodyType(space, cpBodyGetType(body)), body);
 	body->space = NULL;
 }
 
@@ -630,13 +645,54 @@ cpSpaceEachConstraint(cpSpace *space, cpSpaceConstraintIteratorFunc func, void *
 
 //MARK: Spatial Index Management
 
-void 
+static cpCollisionID
+WakeShapeOverlap(void *obj, void *candidate, cpCollisionID id, void *unused)
+{
+	cpShape *shape = (cpShape *)obj, *other = (cpShape *)candidate;
+	if(other->body->sleeping.root && !cpShapeFilterReject(shape->filter, other->filter) &&
+		cpBBIntersects(shape->bb, other->bb)) cpBodyActivate(other->body);
+	return id;
+}
+
+static void
+WakeShapeOverlapEach(void *candidate, void *shape)
+{
+	WakeShapeOverlap(shape, candidate, 0, NULL);
+}
+
+void
+cpSpaceActivateShapeOverlaps(cpSpace *space, cpShape *shape)
+{
+	if(!space->sleepingComponents->num) return;
+	// Never start a nested hash query in a collision callback: the hash stamp
+	// belongs to the outer traversal. Defer tree mutation to the outer unlock.
+	if(space->locked > 1 || cpSpaceHashQueryUseEach(space->staticShapes, shape->bb)){
+		cpSpatialIndexEach(space->staticShapes, WakeShapeOverlapEach, shape);
+	} else {
+		cpSpatialIndexQuery(space->staticShapes, shape, shape->bb, WakeShapeOverlap, NULL);
+	}
+}
+
+static void
+ReindexStaticShape(cpShape *shape, cpSpace *space)
+{
+	if(cpBodyGetType(shape->body) == CP_BODY_TYPE_STATIC){
+		cpBodyActivateStatic(shape->body, shape);
+		cpSpaceActivateShapeOverlaps(space, shape); // Old BB (including non-solving overlaps).
+		cpShapeCacheBB(shape);
+		cpSpaceActivateShapeOverlaps(space, shape); // New BB against dormant neighbors.
+	}
+}
+
+void
 cpSpaceReindexStatic(cpSpace *space)
 {
 	cpAssertHard(!space->locked, "You cannot manually reindex objects while the space is locked. Wait until the current query or step is complete.");
 	
-	cpSpatialIndexEach(space->staticShapes, (cpSpatialIndexIteratorFunc)&cpShapeUpdateFunc, NULL);
-	cpSpatialIndexReindex(space->staticShapes);
+	cpSpaceLock(space); {
+		cpSpatialIndexEach(space->staticShapes, (cpSpatialIndexIteratorFunc)ReindexStaticShape, space);
+		cpSpatialIndexReindex(space->staticShapes);
+	} cpSpaceUnlock(space, cpFalse);
 }
 
 void
@@ -644,11 +700,16 @@ cpSpaceReindexShape(cpSpace *space, cpShape *shape)
 {
 	cpAssertHard(!space->locked, "You cannot manually reindex objects while the space is locked. Wait until the current query or step is complete.");
 	
-	cpShapeCacheBB(shape);
-	
-	// attempt to rehash the shape in both hashes
-	cpSpatialIndexReindexObject(space->dynamicShapes, shape, shape->hashid);
-	cpSpatialIndexReindexObject(space->staticShapes, shape, shape->hashid);
+	cpSpaceLock(space); {
+		if(cpBodyGetType(shape->body) == CP_BODY_TYPE_STATIC){
+			ReindexStaticShape(shape, space);
+			cpSpatialIndexReindexObject(space->staticShapes, shape, shape->hashid);
+		} else {
+			cpBodyActivate(shape->body);
+			cpShapeCacheBB(shape);
+			cpSpatialIndexReindexObject(space->dynamicShapes, shape, shape->hashid);
+		}
+	} cpSpaceUnlock(space, cpFalse);
 }
 
 void

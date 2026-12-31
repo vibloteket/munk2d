@@ -129,17 +129,23 @@ check_queue(WakeContext *ctx, int count)
 {
 	Fixture *f = ctx->fixture;
 	check(cpSpaceIsLocked(f->space), "wake callback must hold space lock");
-	check(f->space->rousedBodies->num == count, "wake queue count");
+	int roots = count == 3 ? 1 : 3;
+	check(f->space->rousedBodies->num == roots, "wake queue must hold one entry per island");
 	check_unique(f->space->rousedBodies);
-	for(int i = 0; i < count; i++){
-		cpBody *body = f->bodies[wake_order[i]];
-		check(f->space->rousedBodies->arr[i] == body, "wake queue order");
-		check(!cpBodyIsSleeping(body), "queued body must no longer have a sleeping root");
-		check(body->sleeping.next == NULL, "queued body still linked to sleeping component");
-		if(f->shapes[wake_order[i]]){
-			cpShape *shape = f->shapes[wake_order[i]];
-			check(cpSpatialIndexContains(f->space->staticShapes, shape, shape->hashid), "shape moved before outer unlock");
+	const int rootOrder[] = {0, 3, 5};
+	for(int k=0, i=0; k<roots; k++){
+		cpBody *root = f->bodies[rootOrder[k]];
+		check(f->space->rousedBodies->arr[k] == root, "wake queue order");
+		CP_BODY_FOREACH_COMPONENT(root, body){
+			check(i < count && body == f->bodies[wake_order[i++]], "queued member order");
+			check(!cpBodyIsSleeping(body), "queued island is logically awake");
+			check(body->sleeping.root == root, "queued members must retain links until outer unlock");
+			if(f->shapes[wake_order[i-1]]){
+				cpShape *shape = f->shapes[wake_order[i-1]];
+				check(cpSpatialIndexContains(f->space->staticShapes, shape, shape->hashid), "shape moved before outer unlock");
+			}
 		}
+		if(k == roots-1) check(i == count, "queued member count");
 	}
 	check_body_order(f); /* Queueing must not activate bodies before unlock. */
 }
@@ -242,8 +248,11 @@ outer_query(cpShape *shape, void *data)
 static void
 collision_wake(cpArbiter *arb, cpSpace *space, void *data)
 {
-	(void)arb; (void)space;
-	outer_query(NULL, data);
+	(void)space;
+	WakeContext *ctx = (WakeContext *)data;
+	cpBody *a, *b;
+	cpArbiterGetBodies(arb, &a, &b);
+	if(a == ctx->fixture->bodies[6] || b == ctx->fixture->bodies[6]) outer_query(NULL, data);
 }
 
 static void

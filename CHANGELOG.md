@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- Use iterative simulation islands and indexed sleep/wake bookkeeping. Refresh
+  woken contacts before they solve, wake affected islands on support edits, and
+  wake all islands when sleeping is disabled (#57). Public signatures are
+  unchanged; applications that inspect private struct layouts must rebuild.
+
+## 2.4.2 (released 2026-12-27)
+
+### Fixed
+
+- Retry ambiguous cached GJK results to prevent false contacts after rotation.
+  Use a nonzero starting direction for coincident bounding-box centers so
+  overlapping boxes no longer produce zero normals (#53).
+- `cpBodySetCenterOfGravity()` preserves the body's origin and angle. Previously,
+  changing the local offset could make the body jump on its next position update.
+  Callers that save and restore the position to prevent that jump no longer need to (#54).
+
+### Compatibility
+
+- No public API or ABI changes. The fixes can change trajectories in affected
+  scenes; validate replay and lockstep workloads if they rely on identical results.
+
 ## 2.4.1 (released 2026-11-21)
 
 ### Changed
