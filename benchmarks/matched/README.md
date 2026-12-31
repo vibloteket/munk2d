@@ -1,5 +1,7 @@
 # #46 — Munk2D 2.4.1 vs Box2D 3.2.0 at matched contact requirements
 
+See the [published follow-up](followup/README.md) for the Munk2D 2.4.2 sweep, three-way experimental panel and replay archive for both release campaigns.
+
 **Box2D used less wall time in all 12 ordinary comparisons where both engines qualified. No tested Box2D setting qualified for the strict comparison.** This pilot measures four small, discrete, always-awake scenes, not engine-wide parity. The [protocol](protocol.md) and [limits](v1.json) were committed at `8075109` before the pilot ran. No limits changed. See the accompanying `results/RESULTS.md` for measured costs, ranges, CPU, slow frames and physical errors, and `results/cells.csv` for every rejection and timing.
 
 ## What the gap means
