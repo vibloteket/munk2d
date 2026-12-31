@@ -3,6 +3,12 @@
 #include "apps.c"
 #undef main
 #include <string.h>
+#ifdef EXACT
+#include "exact.h"
+#endif
+#ifdef HEAP
+#include "heap.h"
+#endif
 #ifdef SAMPLE
 #include "sample.h"
 #else
@@ -17,6 +23,7 @@ static uint64_t ns(clockid_t id) {
 int main(int argc, char **argv) {
   REQUIRE(argc == 3);
   int scene = atoi(argv[1]), lanes = atoi(argv[2]);
+  REQUIRE(scene >= 0 && scene <= 5 && (lanes == 4 || lanes == 32));
   World w = {0};
   populate(&w, scene, lanes, cpSpaceNew());
   if (scene == 5) {
@@ -47,8 +54,17 @@ int main(int argc, char **argv) {
         input(&w, t);
       uint64_t a = ns(CLOCK_MONOTONIC_RAW);
       active64 = j + 1;
+#ifdef HEAP
+      stepping64 = 1;
+#endif
       cpSpaceStep(w.s, 1. / 120);
       active64 = 0;
+#ifdef EXACT
+      exact64(&w, t);
+#endif
+#ifdef HEAP
+      stepping64 = 0;
+#endif
       frame[t] = ns(CLOCK_MONOTONIC_RAW) - a;
 #ifdef VERIFY
       if (scene != 5)
@@ -74,6 +90,11 @@ int main(int argc, char **argv) {
 #endif
     }
     cpu = ns(CLOCK_THREAD_CPUTIME_ID) - cpu;
+#ifdef HEAP
+    fprintf(stderr, "%zu %zu\n", peak64, calls64);
+    calls64 = 0;
+    peak64 = live64;
+#endif
 #ifdef VERIFY
     if (scene == 5) {
       REQUIRE(w.pairs > 0 && w.depth < .1);
@@ -94,4 +115,7 @@ int main(int argc, char **argv) {
   cpSpaceRemoveShape(w.s, w.floor);
   cpShapeFree(w.floor);
   cpSpaceFree(w.s);
+#ifdef HEAP
+  REQUIRE(!live64);
+#endif
 }
