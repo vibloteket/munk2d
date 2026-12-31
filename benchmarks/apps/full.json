@@ -1,0 +1,5287 @@
+{
+  "report_schema": 1,
+  "protocol": "apps-v1 release 2.4.2 / pinned master",
+  "tier": "full",
+  "exploratory": true,
+  "threshold_pct": 5,
+  "source": {
+    "reference": {
+      "label": "release 2.4.2",
+      "revision": "49cbdfbcecb4efd7d2afdba6049011e47476c0c3"
+    },
+    "candidate": {
+      "label": "master",
+      "revision": "cbda14ef3deea3211e7381514bdab95c9209e046"
+    }
+  },
+  "environment": {
+    "platform": "Linux 6.12.117+deb13-amd64 x86_64",
+    "cpu": "4",
+    "host": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           39 bits physical, 48 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  12\nOn-line CPU(s) list:                     0-11\nVendor ID:                               GenuineIntel\nModel name:                              12th Gen Intel(R) Core(TM) i5-12400T\nCPU family:                              6\nModel:                                   151\nThread(s) per core:                      2\nCore(s) per socket:                      6\nSocket(s):                               1\nStepping:                                5\nCPU(s) scaling MHz:                      53%\nCPU max MHz:                             4200.0000\nCPU min MHz:                             800.0000\nBogoMIPS:                                3609.60\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l2 cdp_l2 ssbd ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid rdt_a rdseed adx smap clflushopt clwb intel_pt sha_ni xsaveopt xsavec xgetbv1 xsaves split_lock_detect user_shstk avx_vnni dtherm ida arat pln pts hwp hwp_notify hwp_act_window hwp_epp hwp_pkg_req hfi vnmi umip pku ospke waitpkg gfni vaes vpclmulqdq rdpid movdiri movdir64b fsrm md_clear serialize arch_lbr ibt flush_l1d arch_capabilities\nVirtualization:                          VT-x\nL1d cache:                               288 KiB (6 instances)\nL1i cache:                               192 KiB (6 instances)\nL2 cache:                                7.5 MiB (6 instances)\nL3 cache:                                18 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-11\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI BHI_DIS_S\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+    "compiler": "cc (Ubuntu 15.2.0-4ubuntu4) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+    "cmake": "cmake version 3.31.6\n\nCMake suite maintained and supported by Kitware (kitware.com/cmake)."
+  },
+  "settings": {
+    "flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DBUILD_SHARED=OFF",
+      "-DBUILD_STATIC=ON",
+      "-DBUILD_DEMOS=OFF",
+      "-DMUNK2D_ENABLE_LTO=OFF",
+      "-DMUNK2D_ENABLE_AVX2_CONTACT_SOLVER=OFF",
+      "-DMUNK2D_ENABLE_NEON_CONTACT_SOLVER=OFF",
+      "-DCMAKE_C_COMPILER=cc",
+      "-DCMAKE_C_FLAGS=-DCP_USE_DOUBLES=1 -ffp-contract=off"
+    ],
+    "harness": "479d12d68a748d14051a50f082715a18f8636335",
+    "hz": 120,
+    "iterations": 30,
+    "precision": "binary64",
+    "warmup": 1,
+    "expected": 10
+  },
+  "order": [
+    "Level:4:1:reference",
+    "Level:4:1:candidate",
+    "Level:4:2:candidate",
+    "Level:4:2:reference",
+    "Level:4:3:reference",
+    "Level:4:3:candidate",
+    "Level:4:4:candidate",
+    "Level:4:4:reference",
+    "Level:4:5:reference",
+    "Level:4:5:candidate",
+    "Level:4:6:candidate",
+    "Level:4:6:reference",
+    "Level:4:7:reference",
+    "Level:4:7:candidate",
+    "Level:4:8:candidate",
+    "Level:4:8:reference",
+    "Level:4:9:reference",
+    "Level:4:9:candidate",
+    "Level:4:10:candidate",
+    "Level:4:10:reference",
+    "Level:32:1:reference",
+    "Level:32:1:candidate",
+    "Level:32:2:candidate",
+    "Level:32:2:reference",
+    "Level:32:3:reference",
+    "Level:32:3:candidate",
+    "Level:32:4:candidate",
+    "Level:32:4:reference",
+    "Level:32:5:reference",
+    "Level:32:5:candidate",
+    "Level:32:6:candidate",
+    "Level:32:6:reference",
+    "Level:32:7:reference",
+    "Level:32:7:candidate",
+    "Level:32:8:candidate",
+    "Level:32:8:reference",
+    "Level:32:9:reference",
+    "Level:32:9:candidate",
+    "Level:32:10:candidate",
+    "Level:32:10:reference",
+    "Sleep:4:1:reference",
+    "Sleep:4:1:candidate",
+    "Sleep:4:2:candidate",
+    "Sleep:4:2:reference",
+    "Sleep:4:3:reference",
+    "Sleep:4:3:candidate",
+    "Sleep:4:4:candidate",
+    "Sleep:4:4:reference",
+    "Sleep:4:5:reference",
+    "Sleep:4:5:candidate",
+    "Sleep:4:6:candidate",
+    "Sleep:4:6:reference",
+    "Sleep:4:7:reference",
+    "Sleep:4:7:candidate",
+    "Sleep:4:8:candidate",
+    "Sleep:4:8:reference",
+    "Sleep:4:9:reference",
+    "Sleep:4:9:candidate",
+    "Sleep:4:10:candidate",
+    "Sleep:4:10:reference",
+    "Sleep:32:1:reference",
+    "Sleep:32:1:candidate",
+    "Sleep:32:2:candidate",
+    "Sleep:32:2:reference",
+    "Sleep:32:3:reference",
+    "Sleep:32:3:candidate",
+    "Sleep:32:4:candidate",
+    "Sleep:32:4:reference",
+    "Sleep:32:5:reference",
+    "Sleep:32:5:candidate",
+    "Sleep:32:6:candidate",
+    "Sleep:32:6:reference",
+    "Sleep:32:7:reference",
+    "Sleep:32:7:candidate",
+    "Sleep:32:8:candidate",
+    "Sleep:32:8:reference",
+    "Sleep:32:9:reference",
+    "Sleep:32:9:candidate",
+    "Sleep:32:10:candidate",
+    "Sleep:32:10:reference",
+    "Heavy:4:1:reference",
+    "Heavy:4:1:candidate",
+    "Heavy:4:2:candidate",
+    "Heavy:4:2:reference",
+    "Heavy:4:3:reference",
+    "Heavy:4:3:candidate",
+    "Heavy:4:4:candidate",
+    "Heavy:4:4:reference",
+    "Heavy:4:5:reference",
+    "Heavy:4:5:candidate",
+    "Heavy:4:6:candidate",
+    "Heavy:4:6:reference",
+    "Heavy:4:7:reference",
+    "Heavy:4:7:candidate",
+    "Heavy:4:8:candidate",
+    "Heavy:4:8:reference",
+    "Heavy:4:9:reference",
+    "Heavy:4:9:candidate",
+    "Heavy:4:10:candidate",
+    "Heavy:4:10:reference",
+    "Heavy:32:1:reference",
+    "Heavy:32:1:candidate",
+    "Heavy:32:2:candidate",
+    "Heavy:32:2:reference",
+    "Heavy:32:3:reference",
+    "Heavy:32:3:candidate",
+    "Heavy:32:4:candidate",
+    "Heavy:32:4:reference",
+    "Heavy:32:5:reference",
+    "Heavy:32:5:candidate",
+    "Heavy:32:6:candidate",
+    "Heavy:32:6:reference",
+    "Heavy:32:7:reference",
+    "Heavy:32:7:candidate",
+    "Heavy:32:8:candidate",
+    "Heavy:32:8:reference",
+    "Heavy:32:9:reference",
+    "Heavy:32:9:candidate",
+    "Heavy:32:10:candidate",
+    "Heavy:32:10:reference",
+    "Rotor:4:1:reference",
+    "Rotor:4:1:candidate",
+    "Rotor:4:2:candidate",
+    "Rotor:4:2:reference",
+    "Rotor:4:3:reference",
+    "Rotor:4:3:candidate",
+    "Rotor:4:4:candidate",
+    "Rotor:4:4:reference",
+    "Rotor:4:5:reference",
+    "Rotor:4:5:candidate",
+    "Rotor:4:6:candidate",
+    "Rotor:4:6:reference",
+    "Rotor:4:7:reference",
+    "Rotor:4:7:candidate",
+    "Rotor:4:8:candidate",
+    "Rotor:4:8:reference",
+    "Rotor:4:9:reference",
+    "Rotor:4:9:candidate",
+    "Rotor:4:10:candidate",
+    "Rotor:4:10:reference",
+    "Rotor:32:1:reference",
+    "Rotor:32:1:candidate",
+    "Rotor:32:2:candidate",
+    "Rotor:32:2:reference",
+    "Rotor:32:3:reference",
+    "Rotor:32:3:candidate",
+    "Rotor:32:4:candidate",
+    "Rotor:32:4:reference",
+    "Rotor:32:5:reference",
+    "Rotor:32:5:candidate",
+    "Rotor:32:6:candidate",
+    "Rotor:32:6:reference",
+    "Rotor:32:7:reference",
+    "Rotor:32:7:candidate",
+    "Rotor:32:8:candidate",
+    "Rotor:32:8:reference",
+    "Rotor:32:9:reference",
+    "Rotor:32:9:candidate",
+    "Rotor:32:10:candidate",
+    "Rotor:32:10:reference",
+    "Sandbox:4:1:reference",
+    "Sandbox:4:1:candidate",
+    "Sandbox:4:2:candidate",
+    "Sandbox:4:2:reference",
+    "Sandbox:4:3:reference",
+    "Sandbox:4:3:candidate",
+    "Sandbox:4:4:candidate",
+    "Sandbox:4:4:reference",
+    "Sandbox:4:5:reference",
+    "Sandbox:4:5:candidate",
+    "Sandbox:4:6:candidate",
+    "Sandbox:4:6:reference",
+    "Sandbox:4:7:reference",
+    "Sandbox:4:7:candidate",
+    "Sandbox:4:8:candidate",
+    "Sandbox:4:8:reference",
+    "Sandbox:4:9:reference",
+    "Sandbox:4:9:candidate",
+    "Sandbox:4:10:candidate",
+    "Sandbox:4:10:reference",
+    "Sandbox:32:1:reference",
+    "Sandbox:32:1:candidate",
+    "Sandbox:32:2:candidate",
+    "Sandbox:32:2:reference",
+    "Sandbox:32:3:reference",
+    "Sandbox:32:3:candidate",
+    "Sandbox:32:4:candidate",
+    "Sandbox:32:4:reference",
+    "Sandbox:32:5:reference",
+    "Sandbox:32:5:candidate",
+    "Sandbox:32:6:candidate",
+    "Sandbox:32:6:reference",
+    "Sandbox:32:7:reference",
+    "Sandbox:32:7:candidate",
+    "Sandbox:32:8:candidate",
+    "Sandbox:32:8:reference",
+    "Sandbox:32:9:reference",
+    "Sandbox:32:9:candidate",
+    "Sandbox:32:10:candidate",
+    "Sandbox:32:10:reference"
+  ],
+  "cells": [
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 4,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000263171,
+            "run": 0.002090192,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000170079,
+            "run": 0.001431633,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000146367,
+            "run": 0.001217506,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105377,
+            "run": 0.000885203,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105586,
+            "run": 0.000766633,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082847,
+            "run": 0.000734101,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079878,
+            "run": 0.000713663,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067594,
+            "run": 0.000644459,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074225,
+            "run": 0.000628685,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077541,
+            "run": 0.000732444,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 696,
+          "points": 696,
+          "hits": 240,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "4d07f9c0de88e320"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000239904,
+            "run": 0.001958038,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000187848,
+            "run": 0.00177153,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000137525,
+            "run": 0.001113293,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000115968,
+            "run": 0.000976717,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084956,
+            "run": 0.000731704,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080687,
+            "run": 0.000735642,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071917,
+            "run": 0.000727917,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073974,
+            "run": 0.000734277,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075231,
+            "run": 0.000722602,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080482,
+            "run": 0.000725353,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 696,
+          "points": 696,
+          "hits": 240,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "4d07f9c0de88e320"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 4,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000263171,
+            "run": 0.001188841,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000170079,
+            "run": 0.000769811,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000146367,
+            "run": 0.000698899,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105377,
+            "run": 0.000462747,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105586,
+            "run": 0.000455012,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082847,
+            "run": 0.000357993,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079878,
+            "run": 0.000423066,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067594,
+            "run": 0.000348778,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074225,
+            "run": 0.000385691,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077541,
+            "run": 0.000430551,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 480,
+          "points": 480,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.0050031784,
+          "peakSpeed": 1.54074396e-33,
+          "peakDrift": 0,
+          "state": "ea447851ce134bd0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000239904,
+            "run": 0.001027062,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000187848,
+            "run": 0.00090103,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000137525,
+            "run": 0.000618316,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000115968,
+            "run": 0.000531201,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084956,
+            "run": 0.000409691,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080687,
+            "run": 0.000418456,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071917,
+            "run": 0.000410129,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073974,
+            "run": 0.000369282,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075231,
+            "run": 0.000404229,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080482,
+            "run": 0.000414388,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 480,
+          "points": 480,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.0050031784,
+          "peakSpeed": 1.54074396e-33,
+          "peakDrift": 0,
+          "state": "ea447851ce134bd0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 4,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000263171,
+            "run": 0.001024801,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000170079,
+            "run": 0.000677155,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000146367,
+            "run": 0.000585904,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105377,
+            "run": 0.000414357,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000105586,
+            "run": 0.000373473,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082847,
+            "run": 0.000341092,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079878,
+            "run": 0.00035921,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067594,
+            "run": 0.000317413,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074225,
+            "run": 0.000317447,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077541,
+            "run": 0.000353496,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 408,
+          "points": 408,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.00500000571,
+          "peakSpeed": 3,
+          "peakDrift": 0,
+          "state": "176be5c4ad87e1a7"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000239904,
+            "run": 0.000870371,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000187848,
+            "run": 0.000803307,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000137525,
+            "run": 0.000540665,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000115968,
+            "run": 0.000456649,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084956,
+            "run": 0.000384559,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080687,
+            "run": 0.000370043,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071917,
+            "run": 0.000366597,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073974,
+            "run": 0.000322432,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075231,
+            "run": 0.00035308,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080482,
+            "run": 0.000364177,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 408,
+          "points": 408,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0.00500000571,
+          "peakSpeed": 3,
+          "peakDrift": 0,
+          "state": "176be5c4ad87e1a7"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 32,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000085444,
+            "run": 0.003852191,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000096417,
+            "run": 0.00412301,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000081473,
+            "run": 0.002753602,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006903,
+            "run": 0.00244624,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063164,
+            "run": 0.002396984,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070854,
+            "run": 0.00245704,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061796,
+            "run": 0.002420012,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060335,
+            "run": 0.002391536,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072968,
+            "run": 0.002543668,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065992,
+            "run": 0.002430686,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5568,
+          "points": 5568,
+          "hits": 240,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "7f92e5ddec39b780"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000095554,
+            "run": 0.003858821,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082402,
+            "run": 0.003889743,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083144,
+            "run": 0.002942661,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075891,
+            "run": 0.0026865,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064648,
+            "run": 0.0024337,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061903,
+            "run": 0.002399588,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060847,
+            "run": 0.002395408,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060595,
+            "run": 0.002440704,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075158,
+            "run": 0.002718095,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072751,
+            "run": 0.002700461,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5568,
+          "points": 5568,
+          "hits": 240,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "7f92e5ddec39b780"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 32,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000085444,
+            "run": 0.002469903,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000096417,
+            "run": 0.001880074,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000081473,
+            "run": 0.001783429,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006903,
+            "run": 0.001578577,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063164,
+            "run": 0.001579409,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070854,
+            "run": 0.001611913,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061796,
+            "run": 0.001582513,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060335,
+            "run": 0.001569829,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072968,
+            "run": 0.001775493,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065992,
+            "run": 0.001584774,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3840,
+          "points": 3840,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.0050031784,
+          "peakSpeed": 1.54074396e-33,
+          "peakDrift": 0,
+          "state": "23876e091ac51bd0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000095554,
+            "run": 0.002604063,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082402,
+            "run": 0.002675,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083144,
+            "run": 0.001776547,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075891,
+            "run": 0.001539128,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064648,
+            "run": 0.001583743,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061903,
+            "run": 0.001595018,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060847,
+            "run": 0.001577838,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060595,
+            "run": 0.001554097,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075158,
+            "run": 0.001723283,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072751,
+            "run": 0.001651508,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3840,
+          "points": 3840,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.0050031784,
+          "peakSpeed": 1.54074396e-33,
+          "peakDrift": 0,
+          "state": "23876e091ac51bd0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Level",
+      "size": 32,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000085444,
+            "run": 0.002346765,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000096417,
+            "run": 0.001708523,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000081473,
+            "run": 0.001759698,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006903,
+            "run": 0.001683688,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063164,
+            "run": 0.001552389,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070854,
+            "run": 0.001556546,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061796,
+            "run": 0.001523665,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060335,
+            "run": 0.001529167,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072968,
+            "run": 0.001712269,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065992,
+            "run": 0.00168986,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3768,
+          "points": 3768,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.00500000571,
+          "peakSpeed": 3,
+          "peakDrift": 0,
+          "state": "be01a83b92d3909f"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000095554,
+            "run": 0.002439388,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000082402,
+            "run": 0.002376073,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083144,
+            "run": 0.001714412,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075891,
+            "run": 0.001543948,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064648,
+            "run": 0.001553633,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061903,
+            "run": 0.001589033,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060847,
+            "run": 0.001505147,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060595,
+            "run": 0.001555218,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000075158,
+            "run": 0.001702953,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072751,
+            "run": 0.001582032,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3768,
+          "points": 3768,
+          "hits": 120,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0.00500000571,
+          "peakSpeed": 3,
+          "peakDrift": 0,
+          "state": "be01a83b92d3909f"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 4,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000082236,
+            "run": 0.00306584,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083586,
+            "run": 0.003068321,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070377,
+            "run": 0.00277564,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069127,
+            "run": 0.002750843,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070197,
+            "run": 0.002751179,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069345,
+            "run": 0.002743474,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070026,
+            "run": 0.002758466,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080657,
+            "run": 0.002802551,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080556,
+            "run": 0.002784334,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086296,
+            "run": 0.002764229,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 1820,
+          "points": 3592,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "2b775f18315b0a39"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000081216,
+            "run": 0.003032817,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000094878,
+            "run": 0.003054008,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080493,
+            "run": 0.002776883,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000068154,
+            "run": 0.002734883,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070861,
+            "run": 0.002717126,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070189,
+            "run": 0.002706666,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078792,
+            "run": 0.002738521,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079056,
+            "run": 0.003035901,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072932,
+            "run": 0.002728211,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070046,
+            "run": 0.002756184,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 1820,
+          "points": 3592,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "2b775f18315b0a39"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 4,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000082236,
+            "run": 0.000008161,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083586,
+            "run": 0.000008187,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070377,
+            "run": 0.000007538,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069127,
+            "run": 0.000007429,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070197,
+            "run": 0.000008383,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069345,
+            "run": 0.000007501,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070026,
+            "run": 0.000007429,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080657,
+            "run": 0.000007374,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080556,
+            "run": 0.000007419,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086296,
+            "run": 0.000007513,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0,
+          "peakSpeed": 0.0000699241749,
+          "peakDrift": 0.0017305723,
+          "state": "3a7fb3a3f6d9fa59"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000081216,
+            "run": 0.000009781,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000094878,
+            "run": 0.000009145,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080493,
+            "run": 0.000008301,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000068154,
+            "run": 0.000008499,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070861,
+            "run": 0.000008524,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070189,
+            "run": 0.00000861,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078792,
+            "run": 0.000008613,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079056,
+            "run": 0.000009171,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072932,
+            "run": 0.000008521,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070046,
+            "run": 0.000008528,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0,
+          "peakSpeed": 0.0000699241749,
+          "peakDrift": 0.0017305723,
+          "state": "3a7fb3a3f6d9fa59"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 4,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "differs",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000082236,
+            "run": 0.002947628,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000083586,
+            "run": 0.002819424,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070377,
+            "run": 0.002670087,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069127,
+            "run": 0.002638714,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070197,
+            "run": 0.00270131,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000069345,
+            "run": 0.002665572,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070026,
+            "run": 0.002656216,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080657,
+            "run": 0.002626341,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080556,
+            "run": 0.002814872,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086296,
+            "run": 0.00264809,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2080,
+          "points": 4140,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.0502508556,
+          "peakSpeed": 1.16717214,
+          "peakDrift": 0.00204779679,
+          "state": "0db5d8a82bb8a7ef"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000081216,
+            "run": 0.003469164,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000094878,
+            "run": 0.003392542,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000080493,
+            "run": 0.003079542,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000068154,
+            "run": 0.003072447,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070861,
+            "run": 0.003055145,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070189,
+            "run": 0.003123815,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078792,
+            "run": 0.003399561,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000079056,
+            "run": 0.003156842,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072932,
+            "run": 0.003117604,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070046,
+            "run": 0.003131977,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2720,
+          "points": 4820,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.0502508556,
+          "peakSpeed": 1.10852612,
+          "peakDrift": 0.0222418435,
+          "state": "d8fa153f1a66e8ef"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 32,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000162995,
+            "run": 0.022519182,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016329,
+            "run": 0.019871664,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000162343,
+            "run": 0.019914255,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184773,
+            "run": 0.020599969,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184934,
+            "run": 0.019902538,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161789,
+            "run": 0.019971107,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015811,
+            "run": 0.019827447,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186613,
+            "run": 0.021053706,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205593,
+            "run": 0.020098332,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019421,
+            "run": 0.020578658,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 14560,
+          "points": 28736,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "a5436b9d530d89a8"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000185935,
+            "run": 0.021614591,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000185708,
+            "run": 0.021739933,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000158302,
+            "run": 0.019586737,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000192457,
+            "run": 0.021898613,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015942,
+            "run": 0.020310627,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186517,
+            "run": 0.023053785,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000173621,
+            "run": 0.019779271,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000156185,
+            "run": 0.021281963,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000168807,
+            "run": 0.020379082,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000164462,
+            "run": 0.021125898,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 14560,
+          "points": 28736,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "a5436b9d530d89a8"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 32,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000162995,
+            "run": 0.000008339,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016329,
+            "run": 0.000006737,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000162343,
+            "run": 0.000006688,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184773,
+            "run": 0.000006787,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184934,
+            "run": 0.000027997,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161789,
+            "run": 0.000006847,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015811,
+            "run": 0.000006683,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186613,
+            "run": 0.000006727,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205593,
+            "run": 0.000006706,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019421,
+            "run": 0.00000661,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0,
+          "peakSpeed": 0.0000699241749,
+          "peakDrift": 0.0017305723,
+          "state": "0e1f0fccf640f868"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000185935,
+            "run": 0.000008522,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000185708,
+            "run": 0.000007882,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000158302,
+            "run": 0.000007502,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000192457,
+            "run": 0.000008603,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015942,
+            "run": 0.00000839,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186517,
+            "run": 0.000009311,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000173621,
+            "run": 0.000007867,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000156185,
+            "run": 0.000007938,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000168807,
+            "run": 0.000007902,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000164462,
+            "run": 0.000008669,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0,
+          "peakSpeed": 0.0000699241749,
+          "peakDrift": 0.0017305723,
+          "state": "0e1f0fccf640f868"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sleep",
+      "size": 32,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "differs",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000162995,
+            "run": 0.022729406,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016329,
+            "run": 0.021393315,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000162343,
+            "run": 0.020446436,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184773,
+            "run": 0.020388168,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000184934,
+            "run": 0.020438936,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161789,
+            "run": 0.020377697,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015811,
+            "run": 0.020548298,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186613,
+            "run": 0.020782617,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205593,
+            "run": 0.021138878,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019421,
+            "run": 0.020368705,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 16640,
+          "points": 33120,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.0502508556,
+          "peakSpeed": 1.16717214,
+          "peakDrift": 0.00204779679,
+          "state": "101754f09bb883a0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000185935,
+            "run": 0.02504079,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000185708,
+            "run": 0.023775591,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000158302,
+            "run": 0.025306519,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000192457,
+            "run": 0.026439547,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00015942,
+            "run": 0.024285918,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000186517,
+            "run": 0.02539402,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000173621,
+            "run": 0.023658663,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000156185,
+            "run": 0.026371012,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000168807,
+            "run": 0.02459486,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000164462,
+            "run": 0.028520547,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 21760,
+          "points": 38560,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 0,
+          "peakDepth": 0.0502508556,
+          "peakSpeed": 1.10852612,
+          "peakDrift": 0.0222418435,
+          "state": "6529b2a0b1e184bc"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 4,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000063903,
+            "run": 0.007635456,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074972,
+            "run": 0.008483805,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063793,
+            "run": 0.00780285,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006585,
+            "run": 0.007671776,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070298,
+            "run": 0.007569536,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077732,
+            "run": 0.007641041,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071839,
+            "run": 0.00763574,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065535,
+            "run": 0.007624915,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070332,
+            "run": 0.009106383,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077648,
+            "run": 0.008433264,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5756,
+          "points": 11464,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "d16d412913c8e96c"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000091826,
+            "run": 0.009033069,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000087614,
+            "run": 0.008635186,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065119,
+            "run": 0.007667298,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064839,
+            "run": 0.007672436,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072839,
+            "run": 0.007669495,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072206,
+            "run": 0.007782782,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064731,
+            "run": 0.007579706,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062672,
+            "run": 0.007627177,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073543,
+            "run": 0.008333958,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084797,
+            "run": 0.009005752,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5756,
+          "points": 11464,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "d16d412913c8e96c"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 4,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000063903,
+            "run": 0.003778944,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074972,
+            "run": 0.004006011,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063793,
+            "run": 0.003916959,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006585,
+            "run": 0.003752511,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070298,
+            "run": 0.00374945,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077732,
+            "run": 0.003746058,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071839,
+            "run": 0.003723988,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065535,
+            "run": 0.003741216,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070332,
+            "run": 0.004914468,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077648,
+            "run": 0.004119204,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2880,
+          "points": 5760,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.000727104043,
+          "peakSpeed": 1.20271865e-12,
+          "peakDrift": 0.00173029564,
+          "state": "2490b96ba27a93a0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000091826,
+            "run": 0.004416856,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000087614,
+            "run": 0.004125361,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065119,
+            "run": 0.003743376,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064839,
+            "run": 0.003739776,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072839,
+            "run": 0.003850019,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072206,
+            "run": 0.003772057,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064731,
+            "run": 0.003734932,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062672,
+            "run": 0.003737874,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073543,
+            "run": 0.004390815,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084797,
+            "run": 0.00432354,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2880,
+          "points": 5760,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.000727104043,
+          "peakSpeed": 1.20271865e-12,
+          "peakDrift": 0.00173029564,
+          "state": "2490b96ba27a93a0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 4,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000063903,
+            "run": 0.00361851,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000074972,
+            "run": 0.003383916,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063793,
+            "run": 0.003257659,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.00006585,
+            "run": 0.003240122,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070298,
+            "run": 0.003358111,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077732,
+            "run": 0.003286193,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000071839,
+            "run": 0.003231578,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065535,
+            "run": 0.003342811,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000070332,
+            "run": 0.00422859,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077648,
+            "run": 0.003311229,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2768,
+          "points": 4916,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.05025076,
+          "peakSpeed": 1.10851987,
+          "peakDrift": 0.0222197547,
+          "state": "ae16f271d2ad71ac"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000091826,
+            "run": 0.003698295,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000087614,
+            "run": 0.003547247,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000065119,
+            "run": 0.003223387,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064839,
+            "run": 0.003356797,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072839,
+            "run": 0.003316339,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000072206,
+            "run": 0.003617294,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064731,
+            "run": 0.003249865,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062672,
+            "run": 0.003258273,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000073543,
+            "run": 0.003974899,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000084797,
+            "run": 0.003558845,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 2768,
+          "points": 4916,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 24,
+          "peakDepth": 0.05025076,
+          "peakSpeed": 1.10851987,
+          "peakDrift": 0.0222197547,
+          "state": "ae16f271d2ad71ac"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 32,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000220111,
+            "run": 0.065976625,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000193348,
+            "run": 0.065266031,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166789,
+            "run": 0.066074797,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000203848,
+            "run": 0.070560984,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000196558,
+            "run": 0.064856305,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000215076,
+            "run": 0.069255836,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000241078,
+            "run": 0.062329202,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000177372,
+            "run": 0.062306552,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000160891,
+            "run": 0.061975733,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161621,
+            "run": 0.0617207,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 46048,
+          "points": 91712,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "d144607c9953dd3d"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000184085,
+            "run": 0.067066885,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019161,
+            "run": 0.065298269,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000167919,
+            "run": 0.067337614,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000206066,
+            "run": 0.070106275,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205162,
+            "run": 0.076567736,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000180048,
+            "run": 0.068004893,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000190467,
+            "run": 0.06180507,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000197263,
+            "run": 0.061860367,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166254,
+            "run": 0.062654931,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016256,
+            "run": 0.061600212,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 46048,
+          "points": 91712,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.000734215732,
+          "peakSpeed": 0.089897888,
+          "peakDrift": 0.00329522106,
+          "state": "d144607c9953dd3d"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 32,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000220111,
+            "run": 0.031960795,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000193348,
+            "run": 0.030892174,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166789,
+            "run": 0.034465779,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000203848,
+            "run": 0.03083988,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000196558,
+            "run": 0.03112142,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000215076,
+            "run": 0.031348493,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000241078,
+            "run": 0.031049861,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000177372,
+            "run": 0.030829219,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000160891,
+            "run": 0.030826082,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161621,
+            "run": 0.030828864,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 23040,
+          "points": 46080,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.000727104043,
+          "peakSpeed": 1.20297479e-12,
+          "peakDrift": 0.00173029564,
+          "state": "9f760bbe5d1116b9"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000184085,
+            "run": 0.033976183,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019161,
+            "run": 0.036620939,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000167919,
+            "run": 0.032297121,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000206066,
+            "run": 0.033705498,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205162,
+            "run": 0.037296903,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000180048,
+            "run": 0.031689609,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000190467,
+            "run": 0.032225332,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000197263,
+            "run": 0.030882623,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166254,
+            "run": 0.030779899,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016256,
+            "run": 0.030857981,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 23040,
+          "points": 46080,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.000727104043,
+          "peakSpeed": 1.20297479e-12,
+          "peakDrift": 0.00173029564,
+          "state": "9f760bbe5d1116b9"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Heavy",
+      "size": 32,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000220111,
+            "run": 0.029624955,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000193348,
+            "run": 0.029092765,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166789,
+            "run": 0.02645124,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000203848,
+            "run": 0.027889822,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000196558,
+            "run": 0.033875275,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000215076,
+            "run": 0.029167264,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000241078,
+            "run": 0.0265548,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000177372,
+            "run": 0.026610261,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000160891,
+            "run": 0.026345891,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000161621,
+            "run": 0.026401739,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 22144,
+          "points": 39328,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.05025076,
+          "peakSpeed": 1.10851987,
+          "peakDrift": 0.0222197547,
+          "state": "7fbdf9a3fe5cc8e6"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000184085,
+            "run": 0.029469087,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.00019161,
+            "run": 0.030950638,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000167919,
+            "run": 0.028457473,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000206066,
+            "run": 0.027438249,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000205162,
+            "run": 0.029837138,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000180048,
+            "run": 0.02829671,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000190467,
+            "run": 0.026999972,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000197263,
+            "run": 0.026491018,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000166254,
+            "run": 0.026354581,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00016256,
+            "run": 0.0265427,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 22144,
+          "points": 39328,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 192,
+          "peakDepth": 0.05025076,
+          "peakSpeed": 1.10851987,
+          "peakDrift": 0.0222197547,
+          "state": "7fbdf9a3fe5cc8e6"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 4,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051123,
+            "run": 0.000689076,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048333,
+            "run": 0.000699194,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048205,
+            "run": 0.000687623,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052075,
+            "run": 0.000759118,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047952,
+            "run": 0.000699809,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054451,
+            "run": 0.000688858,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047065,
+            "run": 0.000688999,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049197,
+            "run": 0.00069087,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049359,
+            "run": 0.000690071,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049618,
+            "run": 0.000687008,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "0ade8e6eb2729170"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000047846,
+            "run": 0.00068996,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049334,
+            "run": 0.000690848,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052672,
+            "run": 0.000763926,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048089,
+            "run": 0.000691157,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005506,
+            "run": 0.000720602,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047991,
+            "run": 0.000687869,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052037,
+            "run": 0.000742752,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047393,
+            "run": 0.000690906,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048404,
+            "run": 0.000690686,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048699,
+            "run": 0.000690934,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "0ade8e6eb2729170"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 4,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051123,
+            "run": 0.000327267,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048333,
+            "run": 0.000326634,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048205,
+            "run": 0.000327467,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052075,
+            "run": 0.000327009,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047952,
+            "run": 0.000327204,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054451,
+            "run": 0.000326945,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047065,
+            "run": 0.000327089,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049197,
+            "run": 0.000327618,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049359,
+            "run": 0.000327806,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049618,
+            "run": 0.000328522,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "39d801a900a0fc68"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000047846,
+            "run": 0.000327359,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049334,
+            "run": 0.000328383,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052672,
+            "run": 0.000363975,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048089,
+            "run": 0.000328023,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005506,
+            "run": 0.000328197,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047991,
+            "run": 0.000328047,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052037,
+            "run": 0.000328157,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047393,
+            "run": 0.000328396,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048404,
+            "run": 0.00032738,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048699,
+            "run": 0.000327229,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "39d801a900a0fc68"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 4,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051123,
+            "run": 0.000326856,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048333,
+            "run": 0.000350593,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048205,
+            "run": 0.000326539,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052075,
+            "run": 0.000326625,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047952,
+            "run": 0.000325808,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054451,
+            "run": 0.000326127,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047065,
+            "run": 0.00032672,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049197,
+            "run": 0.000326263,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049359,
+            "run": 0.000343562,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049618,
+            "run": 0.000360172,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "c277cf43272ff1d8"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000047846,
+            "run": 0.000327469,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049334,
+            "run": 0.000327687,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052672,
+            "run": 0.000328297,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048089,
+            "run": 0.000326643,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005506,
+            "run": 0.000328164,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047991,
+            "run": 0.000326687,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000052037,
+            "run": 0.000327092,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000047393,
+            "run": 0.000327208,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048404,
+            "run": 0.000327453,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048699,
+            "run": 0.00039771,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 4,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "c277cf43272ff1d8"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 32,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000077872,
+            "run": 0.005502703,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077201,
+            "run": 0.005510977,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078153,
+            "run": 0.005516846,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077061,
+            "run": 0.005509673,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076436,
+            "run": 0.00550877,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085831,
+            "run": 0.005549973,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085129,
+            "run": 0.005537471,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076875,
+            "run": 0.005596051,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076728,
+            "run": 0.005533165,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077274,
+            "run": 0.005670965,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "4cad8a8077cffbf0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000076594,
+            "run": 0.00551869,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076109,
+            "run": 0.005533112,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077314,
+            "run": 0.005511032,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077401,
+            "run": 0.005513509,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000103493,
+            "run": 0.005495474,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086354,
+            "run": 0.005544154,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086434,
+            "run": 0.005613758,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085805,
+            "run": 0.005576483,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076263,
+            "run": 0.005541985,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076624,
+            "run": 0.005534484,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "4cad8a8077cffbf0"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 32,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000077872,
+            "run": 0.002739546,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077201,
+            "run": 0.002740153,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078153,
+            "run": 0.002795238,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077061,
+            "run": 0.002735862,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076436,
+            "run": 0.002740577,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085831,
+            "run": 0.002726906,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085129,
+            "run": 0.002722528,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076875,
+            "run": 0.002703658,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076728,
+            "run": 0.002710644,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077274,
+            "run": 0.002893857,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "125916fa54756558"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000076594,
+            "run": 0.002780196,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076109,
+            "run": 0.002775089,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077314,
+            "run": 0.002747516,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077401,
+            "run": 0.002746753,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000103493,
+            "run": 0.002735274,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086354,
+            "run": 0.002755917,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086434,
+            "run": 0.002715391,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085805,
+            "run": 0.002724187,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076263,
+            "run": 0.00272216,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076624,
+            "run": 0.002711613,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "125916fa54756558"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Rotor",
+      "size": 32,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000077872,
+            "run": 0.002706825,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077201,
+            "run": 0.002678829,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000078153,
+            "run": 0.002678071,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077061,
+            "run": 0.00267674,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076436,
+            "run": 0.002684232,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085831,
+            "run": 0.002678239,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085129,
+            "run": 0.002688068,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076875,
+            "run": 0.002713905,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076728,
+            "run": 0.002706603,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077274,
+            "run": 0.002771678,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "c3aecf455a090a08"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000076594,
+            "run": 0.002739619,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076109,
+            "run": 0.002712518,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077314,
+            "run": 0.002687719,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000077401,
+            "run": 0.002682253,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000103493,
+            "run": 0.00268427,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086354,
+            "run": 0.002687541,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000086434,
+            "run": 0.002695841,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000085805,
+            "run": 0.002717578,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076263,
+            "run": 0.002714178,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076624,
+            "run": 0.002733401,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 0,
+          "points": 0,
+          "hits": 0,
+          "removed": 0,
+          "awakeEnd": 32,
+          "peakDepth": 0,
+          "peakSpeed": 0,
+          "peakDrift": 0,
+          "state": "c3aecf455a090a08"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 4,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051045,
+            "run": 0.000329606,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050401,
+            "run": 0.000330453,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049302,
+            "run": 0.000328687,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050457,
+            "run": 0.000327776,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049393,
+            "run": 0.000352415,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000057248,
+            "run": 0.000330601,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050519,
+            "run": 0.000331837,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049635,
+            "run": 0.000333319,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005664,
+            "run": 0.00033125,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048267,
+            "run": 0.000329868,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 618,
+          "points": 618,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 4,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "c7345dcd18e97a27"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000048557,
+            "run": 0.000330982,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049037,
+            "run": 0.000331173,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004921,
+            "run": 0.000331205,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000051647,
+            "run": 0.000330553,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049587,
+            "run": 0.000333566,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049785,
+            "run": 0.000331686,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049495,
+            "run": 0.000326656,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056178,
+            "run": 0.000329117,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062393,
+            "run": 0.000340827,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004899,
+            "run": 0.00033087,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 618,
+          "points": 618,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 4,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "c7345dcd18e97a27"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 4,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051045,
+            "run": 0.000172258,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050401,
+            "run": 0.000172859,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049302,
+            "run": 0.000172633,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050457,
+            "run": 0.000170846,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049393,
+            "run": 0.000171259,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000057248,
+            "run": 0.00017323,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050519,
+            "run": 0.000172477,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049635,
+            "run": 0.000172224,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005664,
+            "run": 0.00019925,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048267,
+            "run": 0.000172344,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 409,
+          "points": 409,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 4,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "c94b026b911e0e56"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000048557,
+            "run": 0.000170752,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049037,
+            "run": 0.000171826,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004921,
+            "run": 0.000198208,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000051647,
+            "run": 0.00017184,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049587,
+            "run": 0.000171257,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049785,
+            "run": 0.000174063,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049495,
+            "run": 0.000169803,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056178,
+            "run": 0.000171398,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062393,
+            "run": 0.000171066,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004899,
+            "run": 0.000169976,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 409,
+          "points": 409,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 4,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "c94b026b911e0e56"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 4,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000051045,
+            "run": 0.000115652,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050401,
+            "run": 0.000116224,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049302,
+            "run": 0.000115861,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050457,
+            "run": 0.000115689,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049393,
+            "run": 0.000115413,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000057248,
+            "run": 0.000116641,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000050519,
+            "run": 0.000130427,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049635,
+            "run": 0.000116449,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.00005664,
+            "run": 0.000115579,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000048267,
+            "run": 0.000116249,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 187,
+          "points": 187,
+          "hits": 0,
+          "removed": 40,
+          "awakeEnd": 4,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "e4d48de8da85f64e"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000048557,
+            "run": 0.000115888,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049037,
+            "run": 0.000116263,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004921,
+            "run": 0.00013019,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000051647,
+            "run": 0.000116953,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049587,
+            "run": 0.000116109,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049785,
+            "run": 0.000116721,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000049495,
+            "run": 0.000114603,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056178,
+            "run": 0.000115164,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062393,
+            "run": 0.000115727,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.00004899,
+            "run": 0.000115685,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 187,
+          "points": 187,
+          "hits": 0,
+          "removed": 40,
+          "awakeEnd": 4,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "e4d48de8da85f64e"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 32,
+      "profile": "startup",
+      "frames": 240,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000060794,
+            "run": 0.002384312,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056396,
+            "run": 0.002158448,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054549,
+            "run": 0.002209173,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063778,
+            "run": 0.002419817,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060507,
+            "run": 0.002411829,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063995,
+            "run": 0.002382306,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062905,
+            "run": 0.002430055,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061326,
+            "run": 0.002389537,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061842,
+            "run": 0.002460173,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067558,
+            "run": 0.002380481,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5490,
+          "points": 5490,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 32,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "21411d0665d2bcc3"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000054721,
+            "run": 0.002155233,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061797,
+            "run": 0.002321003,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062821,
+            "run": 0.002420989,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062441,
+            "run": 0.002547248,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064448,
+            "run": 0.002458098,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062463,
+            "run": 0.00232416,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061815,
+            "run": 0.002383567,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060895,
+            "run": 0.002336061,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064678,
+            "run": 0.002425152,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076871,
+            "run": 0.002607899,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 5490,
+          "points": 5490,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 32,
+          "peakDepth": 0.0354166667,
+          "peakSpeed": 5.5,
+          "peakDrift": 0,
+          "state": "21411d0665d2bcc3"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 32,
+      "profile": "sustained",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000060794,
+            "run": 0.001389282,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056396,
+            "run": 0.001448442,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054549,
+            "run": 0.001512379,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063778,
+            "run": 0.001568072,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060507,
+            "run": 0.001664674,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063995,
+            "run": 0.001514471,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062905,
+            "run": 0.00176126,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061326,
+            "run": 0.001541186,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061842,
+            "run": 0.00151447,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067558,
+            "run": 0.001721992,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3769,
+          "points": 3769,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 32,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "f1ae8de901bf0d7e"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000054721,
+            "run": 0.001560879,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061797,
+            "run": 0.001380796,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062821,
+            "run": 0.001658024,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062441,
+            "run": 0.001557253,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064448,
+            "run": 0.001525082,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062463,
+            "run": 0.001551968,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061815,
+            "run": 0.001503206,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060895,
+            "run": 0.001529116,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064678,
+            "run": 0.001600674,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076871,
+            "run": 0.001677659,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3769,
+          "points": 3769,
+          "hits": 0,
+          "removed": 10,
+          "awakeEnd": 32,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "f1ae8de901bf0d7e"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    },
+    {
+      "group": "native-application",
+      "name": "Sandbox",
+      "size": 32,
+      "profile": "disturbance",
+      "frames": 120,
+      "mode": "scalar",
+      "paired": true,
+      "work": "matched",
+      "reference": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000060794,
+            "run": 0.001350888,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000056396,
+            "run": 0.001331889,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000054549,
+            "run": 0.001460296,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063778,
+            "run": 0.001451359,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060507,
+            "run": 0.001489647,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000063995,
+            "run": 0.001454717,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062905,
+            "run": 0.001622232,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061326,
+            "run": 0.001576052,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061842,
+            "run": 0.001491971,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000067558,
+            "run": 0.001626781,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3547,
+          "points": 3547,
+          "hits": 0,
+          "removed": 40,
+          "awakeEnd": 32,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "28a8e964dee90480"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      },
+      "candidate": {
+        "status": "collected",
+        "quality": "pass",
+        "expected": 10,
+        "samples": [
+          {
+            "setup": 0.000054721,
+            "run": 0.001459145,
+            "index": 1,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061797,
+            "run": 0.001375144,
+            "index": 2,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062821,
+            "run": 0.001530863,
+            "index": 3,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062441,
+            "run": 0.001472857,
+            "index": 4,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064448,
+            "run": 0.001481505,
+            "index": 5,
+            "batch": 1
+          },
+          {
+            "setup": 0.000062463,
+            "run": 0.001453172,
+            "index": 6,
+            "batch": 1
+          },
+          {
+            "setup": 0.000061815,
+            "run": 0.001476888,
+            "index": 7,
+            "batch": 1
+          },
+          {
+            "setup": 0.000060895,
+            "run": 0.001474798,
+            "index": 8,
+            "batch": 1
+          },
+          {
+            "setup": 0.000064678,
+            "run": 0.001624485,
+            "index": 9,
+            "batch": 1
+          },
+          {
+            "setup": 0.000076871,
+            "run": 0.001578774,
+            "index": 10,
+            "batch": 1
+          }
+        ],
+        "validation": {
+          "pairs": 3547,
+          "points": 3547,
+          "hits": 0,
+          "removed": 40,
+          "awakeEnd": 32,
+          "peakDepth": 0.00625,
+          "peakSpeed": 0.833333333,
+          "peakDrift": 0,
+          "state": "28a8e964dee90480"
+        },
+        "activity": "scalar, 1 caller, 0 helpers"
+      }
+    }
+  ]
+}
