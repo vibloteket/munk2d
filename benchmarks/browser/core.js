@@ -31,7 +31,10 @@
   function timerResolution(now = () => performance.now()) {
     const samples = [];
     let previous = now();
-    for (let i = 0; i < 12000 && samples.length < 80; ++i) {
+    // Firefox can finish the initial probe inside one reduced-precision tick.
+    // Extend only until two changes (one full interval), still bounded if frozen.
+    for (let i = 0; i < 250000 && samples.length < 80; ++i) {
+      if (i >= 12000 && samples.length >= 2) break;
       const current = now(), delta = current - previous;
       if (delta > 0) samples.push(delta);
       previous = current;
