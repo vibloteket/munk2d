@@ -36,8 +36,10 @@ static void record(Peak *peaks, int m, double value, int tick) {
         fprintf(stderr, "invalid metric %d tick %d\n", m, tick);
         exit(1);
     }
-    if (!peaks[m].tick || value > peaks[m].value)
-        peaks[m] = (Peak){value, tick};
+    if (!peaks[m].tick || value > peaks[m].value) {
+        peaks[m].value = value;
+        peaks[m].tick = tick;
+    }
 }
 static void setupTrial(World *w, Trial c) {
     double s = c.scale, o = c.origin;
