@@ -35,11 +35,21 @@ See TABLES.md for measured topology, density and churn rather than inferring the
 | Extended — completed experiment | All 26 smoke summaries, the five three-size sweeps here, and #41 quality probes. Preserve failures, startup and all per-scene deltas. | ~2–4 min; this pilot alone took 107 s including validation and warmups. |
 | Full — architecture or release | All scenes at smoke and reference, targeted extended and intermediate sizes, paired confirmations, independent physics checks, stress/sanitizer runs, x86 and ARM. Add scalar/SIMD and worker combinations as implemented. | Reserve 30–120 min per host initially, excluding builds; unmeasured estimate, recalibrate after first full run. |
 
-Priorities: (1) investigate the baseline ConstraintMix failures and divergent contact workloads with independent geometry/quality checks (#41–43); (2) add query-heavy small levels, active churn/removal, sustained stacks with disturbances and connected mechanisms (#49); (3) measure real Python decision/batch paths (#50) and independent environments (#51) separately. Automate failed-cell and fallback reporting (#52). Do not assign user weights from this pilot.
+Priorities: (1) investigate the baseline ConstraintMix failures and divergent contact workloads with independent geometry/quality checks (#41–43); (2) add query-heavy small levels, active churn/removal, sustained stacks with disturbances and connected mechanisms (#49); (3) measure native independent-world throughput (#51). Keep the optional Pymunk sanity check (#50) separate from the native comparison. Automate failed-cell and fallback reporting (#52). Do not assign user weights from this pilot.
 
 ## Reproduction
 
-From the repository root at 2.4.1 plus this pilot directory, Linux x86-64 AVX2, GCC 15.2, Bun 1.4.5, jq, taskset. Use a fresh output directory for each campaign. With the evidence archive, the summary and tables can be regenerated directly from `build/pilot` without compiling or timing. `build/summary.json` retains all paired deltas. The six `.envelope` files retain individual v5 violations. `frozen.sha256` records this host's binaries and measured sources; executables are not distributed.
+From the repository root at 2.4.1 plus this pilot directory, Linux x86-64 AVX2, GCC 15.2, Bun 1.4.5, jq, taskset. Use a fresh output directory for each campaign. To replay the archived campaign without compiling or timing, run the following from the repository root (use a fresh directory to avoid overwriting a local campaign):
+
+```sh
+archive_dir=$(mktemp -d)
+tar -xzf benchmarks/pilot/evidence.tar.gz -C "$archive_dir"
+bun benchmarks/pilot/summarize.ts "$archive_dir/pilot" > "$archive_dir/summary.json"
+bun benchmarks/pilot/tables.ts "$archive_dir/summary.json" > "$archive_dir/tables.md"
+cmp "$archive_dir/tables.md" benchmarks/pilot/TABLES.md
+```
+
+The generated `summary.json` retains all paired deltas. To collect fresh timings instead, use the commands below. The six `.envelope` files retain individual v5 violations. `frozen.sha256` records this host's binaries and measured sources; executables are not distributed.
 
 ```sh
 cmake -S . -B build -DBUILD_DEMOS=OFF -DBUILD_SHARED=OFF -DBUILD_STATIC=ON \
