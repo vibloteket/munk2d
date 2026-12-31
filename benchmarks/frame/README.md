@@ -14,7 +14,20 @@
 
 ## Reproduction
 
-`protocol.md` and `cases.tsv` are the frozen plan from 7e36bbf. Use a disposable checkout based on 2.4.1 (47e0516) with #46 and #47 patches applied. No Box checkout needed. Linux x86-64, CPU 4 accessible, AVX2, GCC 15.2, CMake, binutils, Bun 1.4.5. Run from repository root. **Existing evidence needs only the analysis commands** in the archive README, not another collection.
+`protocol.md` and `cases.tsv` are the frozen plan from 7e36bbf. Use a disposable checkout based on 2.4.1 (47e0516) with #46 and #47 patches applied. No Box checkout needed. Linux x86-64, CPU 4 accessible, AVX2, GCC 15.2, CMake, binutils, Bun 1.4.5. Run from repository root. **Replay the archived evidence without rebuilding or collecting timings.** From this checkout:
+
+```sh
+D=benchmarks/frame
+A=$(mktemp -d)
+tar -xzf "$D/evidence.tar.gz" -C "$A"
+(cd "$A" && sha256sum --quiet -c SHA256SUMS)
+bun "$D/report.ts" "$A" "$A/replayed"
+for f in "$A/replayed/"*; do cmp "$f" "$A/results/${f##*/}"; done
+bun "$D/test-report.ts" "$A" > "$A/tests.txt"
+cmp "$A/tests.txt" "$A/results/tests.txt"
+```
+
+The archive contains raw windows, run order and metadata, raw CPU samples and their symbol map, derived results, and validation logs. It omits executables; the original build fingerprints are provenance, not paths to files shipped in the archive. To collect fresh timings instead:
 
 ```sh
 set -eu
@@ -43,4 +56,4 @@ bun $D/test-report.ts build >build/results/tests.txt
 
 ### Results index
 
-`RESULTS.md` summarizes. CSV fields without min/max suffixes are medians where replicated. `whole.csv` stock total-window cost per frame, initialization, max and RSS; `times.csv` per window/mode in µs; `costs.csv` paired % changes (numerator_denominator); `parts.csv` exclusive µs/frame, % and threshold; `work.csv` counts and allocation census in bytes; `samples.csv`/`symbols.csv` CPU sample counts. `test-report.ts` checks aggregation against raw measurements and 16 corruptions on temporary copies. Verify archive checksums too: data consistency checks cannot detect every coherent substitution.
+[RESULTS.md](RESULTS.md) summarizes. CSV fields without min/max suffixes are medians where replicated. `whole.csv` stock total-window cost per frame, initialization, max and RSS; `times.csv` per window/mode in µs; `costs.csv` paired % changes (numerator_denominator); `parts.csv` exclusive µs/frame, % and threshold; `work.csv` counts and allocation census in bytes; `samples.csv`/`symbols.csv` CPU sample counts. `test-report.ts` checks aggregation against raw measurements and 16 corruptions on temporary copies. Verify archive checksums too: data consistency checks cannot detect every coherent substitution.
