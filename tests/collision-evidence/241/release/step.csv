@@ -1,0 +1,3 @@
+index,steps,pairs,candidates,required_aabb,overlaps,boundary,pre,post,blocked,sensors,veto,crossings,queries,cc,cs,cp,ss,sp,pp,missed_candidates,missed_contacts,spurious,errors
+tree,892,19371,5262,3458,2524,1,2534,2490,728,42,2,1,48,226,617,75,467,741,398,0,0,10,32
+hash,892,19371,11006,3459,2492,1,2492,2458,728,32,2,1,48,209,615,75,470,715,408,0,0,0,2
