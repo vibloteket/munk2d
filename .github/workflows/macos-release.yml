@@ -1,0 +1,31 @@
+name: macOS release verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test default Release build with Apple Clang
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          cmake --build build --config Release --parallel 2
+          ctest --test-dir build -C Release --output-on-failure --no-tests=error
+      - name: Test static Release build with benchmarks and shape owner pruning
+        env:
+          NEON: ${{ runner.arch == 'ARM64' && 'ON' || 'OFF' }}
+          BASELINE: ${{ runner.arch == 'X64' && '-march=x86-64 -mtune=generic' || '' }}
+        run: |
+          cmake -S . -B build-owners -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_DEMOS=OFF -DBUILD_SHARED=OFF -DBUILD_STATIC=ON \
+            -DBUILD_TESTING=ON -DBUILD_BENCHMARKS=ON \
+            -DCMAKE_C_FLAGS="$BASELINE" -DCMAKE_CXX_FLAGS="$BASELINE" \
+            -DMUNK2D_ENABLE_NEON_CONTACT_SOLVER="$NEON"
+          cmake --build build-owners --config Release --parallel 2
+          ctest --test-dir build-owners -C Release --output-on-failure --no-tests=error
