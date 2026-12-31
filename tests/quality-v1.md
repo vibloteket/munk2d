@@ -85,3 +85,39 @@ as well as the classifications and version any policy change.
 reference configurations in all three modes (probe rows only; not checker input).
 The raw sweep with checkpoints is retained separately. Compare the fastest
 qualifying settings only after broader collision, precision and feature testing.
+
+## Release sweep results
+
+These are worst observed original-scalar errors over the applicable fixtures.
+All three modes gave the same pass/fail verdicts, not necessarily the same
+errors. Depth, pin error and slide distance error are in fixture lengths;
+late speed is in fixture lengths per second.
+
+| Steps × iterations | Stack peak depth | Stack late speed | Peak pin error | Slide distance error | Ordinary / strict |
+|---|---:|---:|---:|---:|---|
+| 1×10 | 0.02155 | 0.01560 | 0.005590 | 0.03473 | Pass / fail |
+| 2×5 | 0.02206 | 0.003371 | 0.005210 | 0.01698 | Pass / fail |
+| 2×10 | 0.02222 | 0.001073 | 0.002945 | 0.01702 | Pass / fail |
+| 4×2 | 0.008305 | 0.2805 | 0.004268 | 0.008362 | Fail / fail |
+| 4×5 | 0.008349 | 0.0003770 | 0.002252 | 0.008412 | Pass / fail |
+| 4×10 | 0.008421 | 0.000002826 | 0.001309 | 0.008421 | Pass / pass |
+| 1×1 | 0.2484 | 1.458 | 0.09027 | 0.01680 | Fail / fail |
+
+At 4×2 penetration was lower than at 1×10, but residual motion failed the
+ordinary limit (0.025 lengths/s). At 1×1 the unit stack missed its expected
+height by about seven side lengths. Peak impact overlap dropped from 0.06667
+at 1×10 to 0.01667 at 4×10, while normalized scalar impact energy and momentum
+errors were below 5e-16 and 6e-17 in both. The near-zero overlap at 2× is
+sampling-phase dependent, not evidence that coarser steps converge faster.
+
+Replay the raw sweeps and summaries from [quality-v1-evidence.tar.gz](quality-v1-evidence.tar.gz):
+
+```sh
+archive_dir=$(mktemp -d)
+tar -xzf tests/quality-v1-evidence.tar.gz -C "$archive_dir"
+(cd "$archive_dir" && sha256sum --quiet -c SHA256SUMS)
+bun tests/check-quality.ts "$archive_dir/quality.csv" --reference > "$archive_dir/replay.json"
+cmp "$archive_dir/replay.json" "$archive_dir/summary.json"
+bun tests/check-quality.ts "$archive_dir/disabled.csv" --reference > "$archive_dir/replay-scalar.json"
+cmp "$archive_dir/replay-scalar.json" "$archive_dir/disabled.json"
+```
