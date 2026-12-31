@@ -1,0 +1,3 @@
+gcc (Ubuntu 15.2.0-4ubuntu4) 15.2.0
+cmake version 3.31.6
+Linux x86_64

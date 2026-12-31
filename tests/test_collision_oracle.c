@@ -11,7 +11,7 @@
             exit(2);                                                                               \
         }                                                                                          \
     } while (0)
-enum { LIMIT = 20, NORMAL = 0, DROP_PAIR, DROP_CONTACT, FLIP_NORMAL };
+enum { LIMIT = 20, NORMAL = 0, DROP_PAIR, DROP_CONTACT, INVALID_NORMAL, SPURIOUS };
 static const double eps = CP_USE_DOUBLES ? 1e-8 : 1e-4;
 static const double tolerance = CP_USE_DOUBLES ? 1e-6 : 5e-4;
 typedef struct {
@@ -28,7 +28,7 @@ typedef struct {
 typedef struct {
     cpSpace *space;
     const char *name;
-    int count, nb, frame, hash, observed, sample;
+    int count, nb, frame, hash, observed, sample, substep;
     cpBody *bodies[LIMIT];
     Fixture f[LIMIT];
     Pair pairs[LIMIT][LIMIT];
@@ -36,7 +36,7 @@ typedef struct {
 } World;
 typedef struct {
     int steps, pairs, candidates, required, overlaps, boundary, pre, post, blocked, sensors, veto,
-        crossings, queries, errors;
+        crossings, queries, missedCandidates, missedContacts, spurious, errors;
     int kinds[3][3];
 } Stats;
 static World w;
@@ -67,8 +67,16 @@ static void beforeSolve(cpArbiter *arb, cpSpace *space, void *data) {
     p->pre++;
     p->set = cpArbiterGetContactPointSet(arb);
     /* Normalize to fixture order; the injection changes only the observation. */
-    if ((i > j) != (inject == FLIP_NORMAL))
+    if (i > j) {
         p->set.normal = cpvneg(p->set.normal);
+        for (int k = 0; k < p->set.count; k++) {
+            cpVect aPoint = p->set.points[k].pointA;
+            p->set.points[k].pointA = p->set.points[k].pointB;
+            p->set.points[k].pointB = aPoint;
+        }
+    }
+    if (inject == INVALID_NORMAL)
+        p->set.normal = cpvzero;
     if (w.f[i].veto || w.f[j].veto)
         cpArbiterSetProcessCollision(arb, cpFalse);
 }
@@ -190,11 +198,11 @@ static int excluded(const Fixture *a, const Fixture *b) {
 }
 static void error(int i, int j, double d, const char *reason) {
     Pair *p = pairAt(i, j);
-    if (++stats.errors <= 12)
-        fprintf(stderr,
-                "%s/%s sample=%d step=%d pair=%d:%d gap=%.10g candidate=%d pre=%d post=%d %s\n",
-                w.hash ? "hash" : "tree", w.name, w.sample, w.frame, i, j, d, p->candidate, p->pre,
-                p->post, reason);
+    stats.errors++;
+    fprintf(stderr,
+            "%s/%s sample=%d step=%d substep=%d pair=%d:%d gap=%.10g candidate=%d pre=%d post=%d %s\n",
+            w.hash ? "hash" : "tree", w.name, w.sample, w.frame, w.substep, i, j, d,
+            p->candidate, p->pre, p->post, reason);
 }
 static int kind(int n) { return n > 2 ? 2 : n - 1; }
 static void inspect(int i, int j) {
@@ -211,6 +219,14 @@ static void inspect(int i, int j) {
     stats.post += p->post;
     if (p->candidate > 1 || p->pre > 1 || p->post > 1)
         error(i, j, d, "duplicate");
+    if (inject == SPURIOUS && d > eps && p->candidate && !p->pre) {
+        /* Fabricate an observation, then run the ordinary checker below. */
+        p->pre = 1;
+        p->set.count = 1;
+        p->set.normal = cpv(1, 0);
+        p->set.points[0].pointA = p->set.points[0].pointB = cpvzero;
+        p->set.points[0].distance = 0;
+    }
     if (excluded(a, b)) {
         if (d < -eps)
             stats.blocked++;
@@ -223,18 +239,24 @@ static void inspect(int i, int j) {
     double bb = fmax(fmax(gap(x, y, u), gap(x, y, neg(u))), fmax(gap(x, y, v), gap(x, y, neg(v))));
     if (bb < -eps) {
         stats.required++;
-        if (!p->candidate)
+        if (!p->candidate) {
+            stats.missedCandidates++;
             error(i, j, d, "missing candidate");
+        }
     }
     if (d < -eps) {
         stats.overlaps++;
         int k = kind(x->n), l = kind(y->n);
         stats.kinds[k < l ? k : l][k < l ? l : k]++;
-        if (!p->pre)
+        if (!p->pre) {
+            stats.missedContacts++;
             error(i, j, d, "missing contact");
+        }
     } else if (d > eps) {
-        if (p->pre)
+        if (p->pre) {
+            stats.spurious++;
             error(i, j, d, "spurious contact");
+        }
     } else
         stats.boundary++;
     if (p->pre && !p->candidate)
@@ -258,15 +280,14 @@ static void inspect(int i, int j) {
      * Comparing support gaps, not vectors, admits tied minimum axes. */
     if (!(fabs(gap(x, y, n) - d) < tolerance)) {
         error(i, j, d, "wrong normal");
-        if (stats.errors <= 12)
-            fprintf(stderr, "normal=(%.10g,%.10g) projected_gap=%.10g\n", n.x, n.y, gap(x, y, n));
+        fprintf(stderr, "normal=(%.10g,%.10g) projected_gap=%.10g\n", n.x, n.y, gap(x, y, n));
     }
     double deepest = INFINITY;
     for (int k = 0; k < s->count; k++) {
         double z = s->points[k].distance;
         Vec pa = vec(s->points[k].pointA), pb = vec(s->points[k].pointB);
         if (!isfinite(z) || !isfinite(pa.x) || !isfinite(pa.y) || !isfinite(pb.x) ||
-            !isfinite(pb.y) || z > tolerance)
+            !isfinite(pb.y) || z > tolerance || fabs(z - dot(sub(pb, pa), n)) > tolerance)
             error(i, j, d, "invalid point");
         deepest = fmin(deepest, z);
     }
@@ -285,13 +306,49 @@ static void step(double dt) {
         for (int j = i + 1; j < w.count; j++)
             inspect(i, j);
     stats.steps++;
+}
+static void outerStep(double dt, int passes) {
+    for (w.substep = 0; w.substep < passes; w.substep++)
+        step(dt / passes);
     w.frame++;
 }
 static void minimal(int hash) {
     start("two-disks", hash);
     add(body(0, 0, 0), disk(0, 0, 1));
     add(body(1.5, 0, 0), disk(0, 0, 1));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
+    finish();
+}
+/* Historical #53 fixture preserves cpBoxShapeNew vertex numbering. */
+static void rotation(int hash, int overlap, int passes) {
+    start("issue53-half-turn", hash);
+    w.sample = (passes == 4 ? 2 : 0) + overlap;
+    Hull square = {4, {{1, -1}, {1, 1}, {-1, 1}, {-1, -1}}, 0};
+    add(body(32, 32, CP_PI / 4), square);
+    Fixture *b = add(body(33.375, 33.375, CP_PI / 4), square);
+    b->sensor = 1;
+    cpShapeSetSensor(b->shape, cpTrue);
+    if (inject == SPURIOUS) {
+        cpBodySetPosition(b->body, cpv(33.5, 33.5));
+        outerStep(1. / 60, 1);
+        finish();
+        return;
+    }
+    for (int i = 0; i < 4; i++) {
+        if (i == 2) {
+            if (!overlap)
+                cpBodySetPosition(b->body, cpv(33.5, 33.5));
+            cpBodySetAngle(b->body, CP_PI / 4 + CP_PI);
+        }
+        outerStep(1. / 60, passes);
+    }
+    finish();
+}
+static void coincident(int hash) {
+    start("issue53-coincident", hash);
+    add(body(0, 0, 0), box(1, 1, 0));
+    add(body(0, 0, 0), box(1, 1, 0));
+    outerStep(1. / 60, 1);
     finish();
 }
 static void endpoints(int hash) {
@@ -303,7 +360,7 @@ static void endpoints(int hash) {
             cpBody *a = body(200, 200, CP_PI / 2), *b = body(400, ys[i], 0);
             add(rev ? b : a, line(80, 80));
             add(rev ? a : b, line(rev ? -80 : 80, 80));
-            step(.02);
+            outerStep(.02, 1);
             finish();
         }
     /* Outside / exact tangent / inside, along a capsule's axis. */
@@ -312,7 +369,7 @@ static void endpoints(int hash) {
         w.sample = i + 1;
         add(body(0, 0, 0), line(1, .25));
         add(body(1.75 + i * .001, 0, 0), disk(0, 0, .5));
-        step(1. / 60);
+        outerStep(1. / 60, 1);
         finish();
     }
 }
@@ -340,8 +397,8 @@ static void policies(int hash) {
             b->veto = 1;
         cpShapeSetFilter(a->shape, a->filter);
         cpShapeSetFilter(b->shape, b->filter);
-        step(1. / 60);
-        step(1. / 60);
+        outerStep(1. / 60, 1);
+        outerStep(1. / 60, 1);
         finish();
     }
 }
@@ -351,12 +408,12 @@ static void moving(int hash) {
     cpBody *fast = body(-3, 0, 0);
     add(fast, disk(0, 0, .5));
     cpBodySetVelocity(fast, cpv(360, 0));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     /* x = -3 + 6t; distance <= 1 on [1/3,2/3], neither sample inside. */
     CHECK(fabs(cpBodyGetPosition(fast).x - 3) < eps && !w.pairs[0][1].pre);
     stats.crossings++;
     cpBodySetVelocity(fast, cpv(-150, 0));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     CHECK(fabs(cpBodyGetPosition(fast).x - .5) < eps);
     finish();
     start("wake", hash);
@@ -368,20 +425,20 @@ static void moving(int hash) {
     cpBodySleep(asleep);
     CHECK(cpBodyIsSleeping(asleep));
     cpBodySetVelocity(incoming, cpv(90, 0));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     CHECK(!cpBodyIsSleeping(asleep));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     finish();
     start("reinsert", hash);
     Fixture *f = add(cpSpaceGetStaticBody(w.space), disk(0, 0, 1));
     add(body(1.5, 0, 0), disk(0, 0, 1));
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     cpSpaceRemoveShape(w.space, f->shape);
     f->active = 0;
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     cpSpaceAddShape(w.space, f->shape);
     f->active = 1;
-    step(1. / 60);
+    outerStep(1. / 60, 1);
     CHECK(w.pairs[0][1].pre);
     finish();
 }
@@ -407,7 +464,7 @@ static void mixed(int hash) {
         if (t == 65 || t == 135)
             cpBodyApplyImpulseAtWorldPoint(w.bodies[4], cpv(t == 65 ? 4 : -6, 2),
                                            cpBodyGetPosition(w.bodies[4]));
-        step(1. / 120);
+        outerStep(1. / 120, 1);
     }
     finish();
 }
@@ -422,7 +479,7 @@ static void grid(int hash) {
                 double phi = k * .73, r = .35 + .055 * k;
                 add(body(0, 0, .37 + .12 * k), shapes[i]);
                 add(body(r * cos(phi), r * sin(phi), -.13 * k), shapes[j]);
-                step(1. / 60);
+                outerStep(1. / 60, 1);
                 finish();
             }
 }
@@ -465,11 +522,16 @@ int main(int argc, char **argv) {
             inject = DROP_PAIR;
         else if (!strcmp(argv[1], "--drop-contact"))
             inject = DROP_CONTACT;
-        else if (!strcmp(argv[1], "--flip-normal"))
-            inject = FLIP_NORMAL;
+        else if (!strcmp(argv[1], "--invalid-normal"))
+            inject = INVALID_NORMAL;
+        else if (!strcmp(argv[1], "--spurious-contact"))
+            inject = SPURIOUS;
         else
             return 2;
-        minimal(0);
+        if (inject == SPURIOUS)
+            rotation(0, 0, 1);
+        else
+            minimal(0);
         if (!inject)
             CHECK(stats.required == 1 && stats.overlaps == 1 && stats.pre == 1 && stats.post == 1);
         return stats.errors ? 1 : 0;
@@ -478,12 +540,16 @@ int main(int argc, char **argv) {
         return 2;
     int errors = 0;
     puts("index,steps,pairs,candidates,required_aabb,overlaps,boundary,pre,post,blocked,sensors,"
-         "veto,crossings,queries,cc,cs,cp,ss,sp,pp,errors");
+         "veto,crossings,queries,cc,cs,cp,ss,sp,pp,missed_candidates,missed_contacts,spurious,errors");
     for (int hash = 0; hash < 2; hash++) {
         memset(&stats, 0, sizeof(stats));
         minimal(hash);
         endpoints(hash);
         policies(hash);
+        coincident(hash);
+        for (int passes = 1; passes <= 4; passes *= 4)
+            for (int overlap = 0; overlap < 2; overlap++)
+                rotation(hash, overlap, passes);
         moving(hash);
         queries(hash);
         grid(hash);
@@ -491,14 +557,14 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 3; i++)
             for (int j = i; j < 3; j++)
                 CHECK(stats.kinds[i][j] > 0);
-        CHECK(stats.blocked >= 8 && stats.veto == 2 && stats.sensors == 2 && stats.boundary > 0 &&
+        CHECK(stats.blocked >= 8 && stats.veto == 2 && stats.sensors >= 32 && stats.boundary > 0 &&
               stats.crossings == 1 && stats.queries == 48);
-        printf("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+        printf("%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
                hash ? "hash" : "tree", stats.steps, stats.pairs, stats.candidates, stats.required,
                stats.overlaps, stats.boundary, stats.pre, stats.post, stats.blocked, stats.sensors,
                stats.veto, stats.crossings, stats.queries, stats.kinds[0][0], stats.kinds[0][1],
                stats.kinds[0][2], stats.kinds[1][1], stats.kinds[1][2], stats.kinds[2][2],
-               stats.errors);
+               stats.missedCandidates, stats.missedContacts, stats.spurious, stats.errors);
         errors += stats.errors;
     }
     return errors ? 1 : 0;
