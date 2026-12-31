@@ -24,7 +24,7 @@ const source = {
 const order:string[] = [], cells:any[] = [];
 const doc = {report_schema:1,protocol:"apps-v1 release 2.4.2 / pinned master",tier,exploratory:true,threshold_pct:5,
   source,environment:{platform:run("uname","-smr"),cpu,host:run("lscpu"),compiler:run("cc","--version"),cmake:run("cmake","--version")},
-  settings:{flags,harness:run("git","hash-object",src),hz:120,iterations:30,precision:"binary64",warmup:1,expected},order,cells};
+  settings:{flags,harness:run("git","hash-object",src),fixture:run("git","hash-object",`${import.meta.dir}/fixture.h`),hz:120,iterations:30,precision:"binary64",warmup:1,expected},order,cells};
 run("taskset","-c",cpu,"true");
 const dir = mkdtempSync(`${tmpdir()}/apps49-`);
 const sides = ["reference","candidate"] as const;
