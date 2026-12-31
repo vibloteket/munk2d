@@ -677,7 +677,9 @@ void cpBodySetCenterOfGravity(cpBody *body, cpVect cog)
 
 Location of the center of gravity in body local coordinates. The default value
 is `(0, 0)`, meaning the center of gravity is the same as the position of the
-body.
+body. Setting the center of gravity preserves the body's origin (as returned by
+`cpBodyGetPosition()`), angle, and velocities. The world-space center of gravity
+moves to the new local point.
 
 ```c
 cpVect cpBodyGetVelocity(const cpBody *body)
@@ -846,7 +848,7 @@ simulating groups of objects that aren't moving. Read more about it in the
 - `void cpBodyActivateStatic(cpBody *body, cpShape *filter)` - Similar in
   function to `cpBodyActivate()`. Activates all bodies touching `body`. If
   `filter` is not `NULL`, then only bodies touching through `filter` will be
-  awoken.
+  awoken. With `NULL`, joint neighbors are also activated.
 
 ```c
 void cpBodySleepWithGroup(cpBody *body, cpBody *group)
@@ -1361,7 +1363,8 @@ must be idle before it falls asleep. `cpSpace.idleSpeedThreshold` defines what
 is considered idle. If you do not set `cpSpace.idleSpeedThreshold` explicitly, a
 value will be chosen automatically based on the current amount of gravity. Be
 mindful that objects cannot fall asleep if they are touching or jointed to a
-kinematic body.
+kinematic body. See [simulation islands](simulation-islands.md) for graph,
+wake and scheduling details.
 
 ### Properties
 
@@ -1405,7 +1408,8 @@ void cpSpaceSetSleepTimeThreshold(cpSpace *space, cpFloat value)
 ```
 
 Time a group of bodies must remain idle in order to fall asleep. The default
-value of `INFINITY` disables the sleeping feature.
+value of `INFINITY` disables the sleeping feature and wakes currently sleeping
+islands.
 
 ```c
 cpFloat cpSpaceGetCollisionSlop(const cpSpace *space)
@@ -1565,8 +1569,8 @@ typedef void (*cpSpaceConstraintIteratorFunc)(cpConstraint *constraint, void *da
 void cpSpaceEachConstraint(cpSpace *space, cpSpaceConstraintIteratorFunc func, void *data)
 ```
 
-Call `func` for each constraint in the space also passing along your data
-pointer.
+Call `func` for each active constraint in the space also passing along your
+data pointer. Use `cpBodyEachConstraint` to visit a sleeping body's joints.
 
 **Note:** If your compiler supports blocks (such as Clang), there are an
 alternate set of functions you can call. `cpSpaceEachBody_b()`, etc. See

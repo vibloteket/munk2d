@@ -1,0 +1,4 @@
+tree/issue53-half-turn sample=0 step=0 substep=0 pair=0:1 gap=0.1213203436 candidate=1 pre=1 post=0 spurious contact
+tree/issue53-half-turn sample=0 step=0 substep=0 pair=0:1 gap=0.1213203436 candidate=1 pre=1 post=0 wrong normal
+normal=(1,0) projected_gap=-1.328427125
+tree/issue53-half-turn sample=0 step=0 substep=0 pair=0:1 gap=0.1213203436 candidate=1 pre=1 post=0 wrong depth

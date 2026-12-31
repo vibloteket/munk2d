@@ -66,7 +66,8 @@ CP_EXPORT void cpBodyFree(cpBody *body);
 // Defined in cpSpace.c
 /// Wake up a sleeping or idle body.
 CP_EXPORT void cpBodyActivate(cpBody *body);
-/// Wake up any sleeping or idle bodies touching a static body.
+/// Wake bodies touching a static body (optionally only through a specific shape).
+/// If @c filter is NULL, also wake bodies joined to it by a constraint.
 CP_EXPORT void cpBodyActivateStatic(cpBody *body, cpShape *filter);
 
 /// Force a body to fall asleep immediately.
@@ -102,7 +103,7 @@ CP_EXPORT void cpBodySetPosition(cpBody *body, cpVect pos);
 
 /// Get the offset of the center of gravity in body local coordinates.
 CP_EXPORT cpVect cpBodyGetCenterOfGravity(const cpBody *body);
-/// Set the offset of the center of gravity in body local coordinates.
+/// Set the local center of gravity without moving the body's origin or changing its angle.
 CP_EXPORT void cpBodySetCenterOfGravity(cpBody *body, cpVect cog);
 
 /// Get the velocity of the body.

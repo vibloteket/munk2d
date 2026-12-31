@@ -223,6 +223,8 @@ Use `--svg -` to write the SVG to stdout.
 
 ## Recording historical results
 
+For local per-scene comparisons, see [regression report collection and replay](reporting/README.md). These reports do not modify the historical data format.
+
 The recording tool builds a clean revision, runs tests and behavior validation,
 collects raw timing samples, and appends one immutable JSON file to the orphan
 `benchmark-data` branch:

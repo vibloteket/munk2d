@@ -42,7 +42,10 @@ cpBodyInit(cpBody *body, cpFloat mass, cpFloat moment)
 	body->velocity_func = cpBodyUpdateVelocity;
 	body->position_func = cpBodyUpdatePosition;
 	
+	body->spaceIndex = -1;
 	body->sleeping.root = NULL;
+	body->sleeping.wakeStamp = 0;
+	body->sleeping.queued = cpFalse;
 	body->sleeping.next = NULL;
 	body->sleeping.idleTime = 0.0f;
 	
@@ -131,7 +134,7 @@ cpBodyFree(cpBody *body)
 cpBool
 cpBodyIsSleeping(const cpBody *body)
 {
-	return (body->sleeping.root != ((cpBody*)0));
+	return body->sleeping.root && !body->sleeping.root->sleeping.queued;
 }
 
 cpBodyType
@@ -151,6 +154,18 @@ cpBodySetType(cpBody *body, cpBodyType type)
 {
 	cpBodyType oldType = cpBodyGetType(body);
 	if(oldType == type) return;
+
+	cpSpace *space = body->space;
+	if(space){
+		cpAssertSpaceUnlocked(space);
+		cpAssertHard(body != space->staticBody, "Cannot change the type of the space's designated static body.");
+		// Wake with the old type and old spatial index still in effect.
+		if(oldType == CP_BODY_TYPE_STATIC){
+			cpBodyActivateStatic(body, NULL);
+		} else {
+			cpBodyActivate(body);
+		}
+	}
 	
 	// Static bodies have their idle timers set to infinity.
 	// Non-static bodies should have their idle timer reset.
@@ -170,23 +185,15 @@ cpBodySetType(cpBody *body, cpBodyType type)
 	}
 	
 	// If the body is added to a space already, we'll need to update some space data structures.
-	cpSpace *space = cpBodyGetSpace(body);
-	if(space != NULL){
-		cpAssertSpaceUnlocked(space);
-		
-		if(oldType == CP_BODY_TYPE_STATIC){
-			// TODO This is probably not necessary
-//			cpBodyActivateStatic(body, NULL);
-		} else {
-			cpBodyActivate(body);
-		}
-		
+	if(space){
 		// Move the bodies to the correct array.
 		cpArray *fromArray = cpSpaceArrayForBodyType(space, oldType);
 		cpArray *toArray = cpSpaceArrayForBodyType(space, type);
 		if(fromArray != toArray){
-			cpArrayDeleteObj(fromArray, body);
-			cpArrayPush(toArray, body);
+			if(body->spaceIndex >= 0){
+				cpSpaceRemoveBodyFromArray(fromArray, body);
+				cpSpacePushBody(toArray, body);
+			}
 		}
 		
 		// Move the body's shapes to the correct spatial index.
@@ -366,7 +373,11 @@ cpBodyGetPosition(const cpBody *body)
 void
 cpBodySetPosition(cpBody *body, cpVect position)
 {
-	cpBodyActivate(body);
+	if(cpBodyGetType(body) == CP_BODY_TYPE_STATIC){
+		cpBodyActivateStatic(body, NULL);
+	} else {
+		cpBodyActivate(body);
+	}
 	cpVect p = body->p = cpvadd(cpTransformVect(body->transform, body->cog), position);
 	cpAssertSaneBody(body);
 	
@@ -384,6 +395,8 @@ cpBodySetCenterOfGravity(cpBody *body, cpVect cog)
 {
 	cpBodyActivate(body);
 	body->cog = cog;
+	// Move the world-space CoG without changing the body transform.
+	body->p = cpTransformPoint(body->transform, cog);
 	cpAssertSaneBody(body);
 }
 
@@ -424,7 +437,11 @@ cpBodyGetAngle(const cpBody *body)
 void
 cpBodySetAngle(cpBody *body, cpFloat angle)
 {
-	cpBodyActivate(body);
+	if(cpBodyGetType(body) == CP_BODY_TYPE_STATIC){
+		cpBodyActivateStatic(body, NULL);
+	} else {
+		cpBodyActivate(body);
+	}
 	SetAngle(body, angle);
 	
 	SetTransform(body, body->p, angle);
