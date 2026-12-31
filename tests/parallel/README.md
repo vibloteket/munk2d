@@ -1,6 +1,6 @@
 # #45 — HastySpace worker safety and replay
 
-**Do not qualify two-participant HastySpace in Munk2D 2.4.1.** A public-API-only reproduction on Linux x86-64 reports a data race in the impulse solver. This concerns the release `cpHastySpaceStep`, not ordinary `cpSpaceStep`, independent worlds, or the experimental color/island schedulers. Use one participant for HastySpace until worker safety is established. No engine changes here.
+**Do not qualify two-participant HastySpace on the tested x86 pins.** A public-API-only reproduction on Linux x86-64 reports a data race in the impulse solver. This concerns the release `cpHastySpaceStep`, not ordinary `cpSpaceStep`, independent worlds, or the experimental color/island schedulers. Use one participant for HastySpace until worker safety is established. No engine changes here.
 
 ## Smallest test in this study
 
@@ -69,3 +69,11 @@ bun "$D/check.ts" "$E" --strict >build/strict.json  # exits 1 on saved release d
 ```
 
 `--reference` requires the observed TSan solver race with both worker and caller stacks and clean controls, not exact addresses, timing or the same divergence counts. `--strict` instead requires clean sanitizer outcomes. Neither option allows physical or mandatory replay failures. Review raw logs, particularly if TSan cannot start or reports a different location. `negative.sh` verifies strict rejection and nine altered evidence cases in a temporary copy. No fixes, scheduler changes or default changes are included.
+
+## Current-master cross-check and disposition
+
+**Validation complete; helper-active HastySpace is not qualified.** The same unwrapped 51-body race reproduced on 2.4.1 (`47e05168`), 2.4.2 (`49cbdfbc`) and current master (`e35863e6`). Caller-only 51/1 and below-threshold 50/2 exited cleanly on all three. No claim about worker safety on other platforms. Use `cpHastySpaceSetThreads(space, 1)` on HastySpace if an application had opted into multiple participants. This investigation changes neither the implementation nor its defaults.
+
+The full matrix was independently rebuilt on master: 252 optimized, 84 ASan and 84 UBSan traces (264,960 total ticks), plus nine unwrapped boundary outcomes across three sanitizers. 32/32 stock tests passed. All mandatory comparisons matched (112 repeats, 70 same-order scalar-packet/AVX2, 70 original scalar/Hasty-1, 10 tiny fallback); all replicated stack rows met the frozen limits. Hasty-2 diverged in 13/28 repeats; switching in 14/28. The first active tick in `chain-h2-45-2` already differed in body, contact and joint fingerprints. In contrast all four 51-contact Hasty-2 repeats matched; TSan still rejects that path. The odd-iteration boundary recorded 8,160 caller and 8,160 helper applications at 51 contacts, versus 14,400 caller and zero helper at 50. The four-participant request still reads back two. No threaded packet-SIMD mode, true four-participant scheduler, cross-ISA result or performance rank is supported by this matrix.
+
+[Evidence archive](evidence.tar.xz) contains CSVs, first-difference summaries, manifests, build/test and sanitizer logs (no executables). Replay offline with `bash tests/parallel/verify.sh`. For a **new run**, overlay only this `tests/parallel` directory on the pinned engine tree and run the campaign above; on master add `e35863e6` to the checker/negative commands, e.g. `bun tests/parallel/check.ts build/evidence --reference e35863e6`. For 2.4.2 only the TSan boundary was run. Stack traces and digests can vary with interleavings/toolchain. An unsupported or failed TSan startup is not a pass. Existing scheduler mitigation is separate; #12 must show nonzero helper work and race-free mutable-row ownership before ranking schedules.

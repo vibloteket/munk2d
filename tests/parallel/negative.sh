@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # SCRIPT_JDOC: Verify #45 checker failure paths on a disposable copy. No new physics runs.
 set -euo pipefail
+pin=${2:-47e05168}
 here=$(cd "$(dirname "$0")" && pwd)
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 cp -r "$1" "$t/data"
 cd "$t/data"
-check() { bun "$here/check.ts" . "$1" >"$t/out" 2>"$t/err"; }
+check() { bun "$here/check.ts" . "$1" "$pin" >"$t/out" 2>"$t/err"; }
 check --reference
 rc=0; check --strict || rc=$?
 [[ $rc == 1 && ! -s $t/err ]]; grep -q '"race": true' "$t/out"

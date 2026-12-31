@@ -3,8 +3,10 @@
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-const [root, policy] = Bun.argv.slice(2);
-assert(root && ['--strict','--reference'].includes(policy),'check.ts EVIDENCE --strict|--reference');
+const [root, policy, pin = '47e05168'] = Bun.argv.slice(2);
+assert(root && ['--strict','--reference'].includes(policy),'check.ts EVIDENCE --strict|--reference [47e05168|e35863e6]');
+const stockCounts: Record<string, number> = {'47e05168':28, e35863e6:32};
+assert(Object.hasOwn(stockCounts,pin),'unexpected matrix pin');
 const text=(name:string)=>readFileSync(`${root}/${name}`,'utf8').trimEnd();
 const header='tick,requested,actual,arbiters,joints,asleep,caller,helper,lanes,wide,body,contact,joint,friction,depth,speed,spin,height';
 const labels=header.split(',');
@@ -122,7 +124,7 @@ for(const tool of ['thread','address','undefined'])for(const [n,p] of [[50,2],[5
     race=true;
   }else assert.equal(log,prefix+'completed\nexit=0');
 }
-assert(text('ctest.log').includes('100% tests passed, 0 tests failed out of 28'));
+assert(text('ctest.log').split('\n').includes(`100% tests passed, 0 tests failed out of ${stockCounts[pin]}`));
 const totals={runs:reports.length,ticks:reports.reduce((a,r)=>a+r.count,0),race,violations};
 console.log(JSON.stringify({totals,reports,comparisons:compareResults},null,2));
 if(violations.length||race!==(policy==='--reference'))process.exitCode=1;
