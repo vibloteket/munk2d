@@ -98,8 +98,10 @@ try {
     const worker=new Worker('runner.worker.js'),events=[];
     try{return await new Promise((resolve,reject)=>{worker.onmessage=e=>{const d=e.data;events.push(d);if(d.ackId)worker.postMessage({type:'ack',ackId:d.ackId});if(d.type==='done')resolve(events);if(d.type==='failed')reject(new Error(d.error.message));};worker.onerror=e=>reject(new Error(e.message));worker.postMessage({type:'start',manifest,baseUrl:new URL('./',location.href).href,protocol});});}finally{worker.terminate();}
   });
+  const scalarDone=scalar.find(x=>x.type==='done');
+  assert.equal(scalarDone.status,'complete',JSON.stringify(scalarDone));
   assert.equal(scalar.filter(x=>x.type==='pair').length,2);
-  assert.equal(scalar.find(x=>x.type==='done').summary.suites.length,0);
+  assert.equal(scalarDone.summary.suites.length,0);
   assert.equal(fallbackRequests.some(x=>x.includes('/modules/simd/')),false); report.checks.push('unsupported-SIMD scalar path without fetching SIMD artifacts');
   await fallback.close();
   // Corrupt a module response: must fail before execution/timing, not silently

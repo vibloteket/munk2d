@@ -57,3 +57,13 @@ test('scalar-only and empty campaigns do not fabricate SIMD scores', () => {
 test('timer resolution sampling is bounded and handles coarse/unobservable clocks', () => {
   let tick=0; assert.equal(C.timerResolution(() => tick++),1); assert.equal(C.timerResolution(() => 1),null);
 });
+test('a fast probe can finish 12000 reads before the first Firefox timer tick', () => {
+  let reads = 0;
+  assert.equal(C.timerResolution(() => Math.floor(reads++ / 20000)), 1);
+  assert(reads >= 40001);
+  reads = 0;
+  assert.equal(C.timerResolution(() => 10 * Math.floor(reads++ / 20000)), 10);
+  reads = 0;
+  assert.equal(C.timerResolution(() => { reads++; return 0; }), null);
+  assert(reads <= 250001);
+});

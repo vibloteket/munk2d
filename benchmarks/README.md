@@ -1,6 +1,7 @@
 # MunkBench
 
 For native application traces and separate replay checks, see [Application windows](apps/README.md).
+For fixed-budget native throughput across independent simulations, see [Independent worlds](worlds/README.md).
 
 MunkBench is the standalone Munk2D benchmark suite. It exercises a range of
 simulation setups so Munk2D performance and stability changes can be measured
