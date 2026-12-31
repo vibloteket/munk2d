@@ -18,6 +18,9 @@ jobs:
         with:
           bun-version: latest
 
+      - name: Test benchmark report replay
+        run: bun test benchmarks/tools/report-regressions.test.ts
+
       - name: Report compiler target defaults
         run: cc -Q --help=target | grep -E 'march=|mtune=|mfma '
 
