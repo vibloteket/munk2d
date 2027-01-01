@@ -223,6 +223,9 @@ static uint64_t resident(void){
     while(fgets(line,sizeof line,f))if(sscanf(line,"VmHWM: %ld kB",&kb)==1)break;
     fclose(f);if(kb<=0)exit(3);return kb;
 }
+#ifdef RESEARCH40_DRIVER
+#define main panel_main
+#endif
 int main(int argc,char **argv){
     if(argc==2 && !strcmp(argv[1],"catalog")){
         for(int i=0;i<benchmark_count;i++){
