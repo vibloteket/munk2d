@@ -521,8 +521,6 @@ static int precision_fixture(void)
 #endif
 }
 
-// Use points projected on the returned normal, not the public distance
-// field: reversed mixed-shape distances are tracked separately in #67.
 static int circle_capsule_case(cpShape *circle, cpShape *segment, cpBody *body,
 							   cpVect center, cpVect expected, cpFloat depth, int axisOnly)
 {
@@ -546,6 +544,7 @@ static int circle_capsule_case(cpShape *circle, cpShape *segment, cpBody *body,
 		}
 		cpFloat gap = cpvdot(cpvsub(hit.points[0].pointB, hit.points[0].pointA), hit.normal);
 		failures += !(cpfabs(gap + depth) < 1e-6);
+		failures += !(cpfabs(hit.points[0].distance - gap) < 1e-6);
 		cpBodySetPosition(body, cpvsub(center, cpvmult(normal, depth + .0001)));
 		cpShapeCacheBB(circle);
 		failures += (cpShapesCollide(circle, segment).count != 0);
