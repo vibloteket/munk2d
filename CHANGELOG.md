@@ -10,6 +10,9 @@
   (#72). The caller runs all iterations, using the existing ARM NEON path where
   available. The thread-count API remains available, but requests are ignored
   and `cpHastySpaceGetThreads()` always returns 1.
+- Use a perpendicular contact normal when a circle overlaps the interior of a
+  capsule's centerline, instead of treating projection roundoff as a direction
+  along the capsule (#66).
 
 ## 2.4.2 (released 2026-12-27)
 
