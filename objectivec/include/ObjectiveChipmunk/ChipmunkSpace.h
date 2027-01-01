@@ -277,10 +277,8 @@ typedef void (^ChipmunkPostStepBlock)(void);
 /// If ChipmunkHastySpace is linked correctly, calling [[ChipmunkSpace alloc] init] will actually return a ChipmunkHastySpace.
 @interface ChipmunkHastySpace : ChipmunkSpace
 
-/// Number of threads to use for the solver.
-///	Setting 0 will choose the thread count automatically (recommended).
-/// There is currently little benefit in using more than 2 threads.
-/// Defaults to 1.
+/// Effective solver thread count (always 1). The setter is retained for compatibility;
+/// requests are ignored because solver helpers are disabled.
 @property(nonatomic, assign) NSUInteger threads;
 
 @end

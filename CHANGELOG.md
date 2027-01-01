@@ -6,6 +6,10 @@
   woken contacts before they solve, wake affected islands on support edits, and
   wake all islands when sleeping is disabled (#57). Public signatures are
   unchanged; applications that inspect private struct layouts must rebuild.
+- Disable HastySpace solver helpers to prevent concurrent writes to solver state
+  (#72). The caller runs all iterations, using the existing ARM NEON path where
+  available. The thread-count API remains available, but requests are ignored
+  and `cpHastySpaceGetThreads()` always returns 1.
 
 ## 2.4.2 (released 2026-12-27)
 

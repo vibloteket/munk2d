@@ -57,7 +57,11 @@ static void create(World *w, int seed, int hasty) {
   cpSpace *s = hasty ? cpHastySpaceNew() : cpSpaceNew();
   if (hasty) {
     cpHastySpaceSetThreads(s, 2);
-    REQUIRE(cpHastySpaceGetThreads(s) == 2);
+    // Do not label caller-only samples as idle-helper controls after #72.
+    if (cpHastySpaceGetThreads(s) != 2) {
+      fputs("Idle-helper control requires the historical #51 engine (see README.md).\n", stderr);
+      exit(EXIT_FAILURE);
+    }
   }
   populate(w, scene, Lanes, s);
   cpBodySetVelocity(w->body[w->n - 1], cpv(0, .01 * (seed + 1)));

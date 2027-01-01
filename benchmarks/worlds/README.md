@@ -10,7 +10,11 @@ and process CPU from 309 to 449 ms/batch. Four-owner results were noisy
 (Heavy 220–565, Level 3370–16752 sim s/s). This is a shared-host screen,
 not a recommendation for a thread count or a single-world speedup.
 
-## Reproduce from repository root
+## Reproduce the historical run
+
+Use the benchmark as shipped in `e35863e6` (merge of #71). Current HastySpace
+no longer creates idle helpers (#72), so current builds cannot reproduce those
+control rows. Run these commands from the historical checkout:
 
 ```sh
 # Linux/glibc, GNU ld, CMake, GCC, Bun. Choose four allowed, distinct physical cores.
@@ -50,7 +54,7 @@ in-place engine reset, and is not race certification (#45).
 idle helpers actually use cpHastySpace with two threads per space (one owner,
 one helper inheriting its affinity), at most two such worlds. Every replay
 checks zero constraints and ≤50 arbiters after each step; the pinned
-[solver](../../src/cpHastySpace.c) only dispatches above 50. Thus zero helpers
+[solver](https://github.com/vibloteket/munk2d/blob/6451cd0720407adca76d42aa138207ebf3a515c2/src/cpHastySpace.c) only dispatches above 50. Thus zero helpers
 solve, even though setup/reset pays for creation and joining. No claim about
 active within-world scaling: forcing dispatch would change the workload or
 engine. Larger Hasty workloads, other backends and worker safety belong to
