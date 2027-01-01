@@ -586,17 +586,33 @@ CircleToSegment(const cpCircleShape *circle, const cpSegmentShape *segment, stru
 	
 	// Find the closest point on the segment to the circle.
 	cpVect seg_delta = cpvsub(seg_b, seg_a);
-	cpFloat closest_t = cpfclamp01(cpvdot(seg_delta, cpvsub(center, seg_a))/cpvlengthsq(seg_delta));
-	cpVect closest = cpvadd(seg_a, cpvmult(seg_delta, closest_t));
-	
-	// Compare the radii of the two shapes to see if they are colliding.
-	cpFloat mindist = circle->r + segment->r;
+	cpVect offset = cpvsub(center, seg_a);
+	cpFloat lengthSq = cpvlengthsq(seg_delta);
+	// Treat a point core as the B endcap, preserving the neighbor filter.
+	cpFloat closest_t = lengthSq ? cpfclamp01(cpvdot(seg_delta, offset)/lengthSq) : 1.0f;
+	cpVect closest = (closest_t == 0.0f ? seg_a : (closest_t == 1.0f ? seg_b : cpvadd(seg_a, cpvmult(seg_delta, closest_t))));
 	cpVect delta = cpvsub(closest, center);
 	cpFloat distsq = cpvlengthsq(delta);
+	cpVect n;
+	cpBool interior = (0.0f < closest_t && closest_t < 1.0f);
+	if(interior){
+		// The direction to the interior is perpendicular to the core. On
+		// the centerline, subtracting the rounded closest point can leave
+		// a tiny along-core residual, which is not a valid contact normal.
+		n = cpvmult(cpvrperp(seg_delta), 1.0f/cpfsqrt(lengthSq));
+		cpFloat side = cpvdot(n, offset);
+		if(side > 0.0f || (side == 0.0f && cpvdot(n, segment->tn) < 0.0f)) n = cpvneg(n);
+		distsq = side*side;
+	}
+
+	// Compare the radii of the two shapes to see if they are colliding.
+	cpFloat mindist = circle->r + segment->r;
 	if(distsq < mindist*mindist){
-		cpFloat dist = cpfsqrt(distsq);
-		// Handle coincident shapes as gracefully as possible.
-		cpVect n = info->n = (dist ? cpvmult(delta, 1.0f/dist) : segment->tn);
+		if(!interior){
+			cpFloat dist = cpfsqrt(distsq);
+			n = dist ? cpvmult(delta, 1.0f/dist) : (lengthSq ? segment->tn : cpv(1.0f, 0.0f));
+		}
+		info->n = n;
 		
 		// Reject endcap collisions if tangents are provided.
 		cpVect rot = segment->shape.body ? cpBodyGetRotation(segment->shape.body) : cpv(1.0f, 0.0f);
