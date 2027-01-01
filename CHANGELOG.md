@@ -13,6 +13,8 @@
 - Use a perpendicular contact normal when a circle overlaps the interior of a
   capsule's centerline, instead of treating projection roundoff as a direction
   along the capsule (#66).
+- Preserve negative penetration distances in `cpShapesCollide()` and
+  `cpSpaceShapeQuery()` regardless of mixed-shape argument order (#67).
 
 ## 2.4.2 (released 2026-12-27)
 

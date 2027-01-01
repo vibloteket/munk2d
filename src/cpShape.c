@@ -289,7 +289,7 @@ cpShapesCollide(const cpShape *a, const cpShape *b)
 	cpContactPointSet set;
 	set.count = info.count;
 	
-	// cpCollideShapes() may have swapped the contact order. Flip the normal.
+	// cpCollide() may have swapped the shapes. Restore the caller's order.
 	cpBool swapped = (a != info.a);
 	set.normal = (swapped ? cpvneg(info.n) : info.n);
 	
@@ -298,9 +298,11 @@ cpShapesCollide(const cpShape *a, const cpShape *b)
 		cpVect p1 = contacts[i].r1;
 		cpVect p2 = contacts[i].r2;
 		
-		set.points[i].pointA = (swapped ? p2 : p1);
-		set.points[i].pointB = (swapped ? p1 : p2);
-		set.points[i].distance = cpvdot(cpvsub(p2, p1), set.normal);
+		const cpVect pointA = (swapped ? p2 : p1);
+		const cpVect pointB = (swapped ? p1 : p2);
+		set.points[i].pointA = pointA;
+		set.points[i].pointB = pointB;
+		set.points[i].distance = cpvdot(cpvsub(pointB, pointA), set.normal);
 	}
 	
 	return set;
