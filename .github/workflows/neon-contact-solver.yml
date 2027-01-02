@@ -2,7 +2,7 @@ name: AArch64 packet NEON
 
 on:
   push:
-    branches: [master]
+    branches: [master, maintenance/2.4, release/2.4.3]
   pull_request:
 
 jobs:
