@@ -521,9 +521,93 @@ static int precision_fixture(void)
 #endif
 }
 
+static int circle_capsule_case(cpShape *circle, cpShape *segment, cpBody *body,
+							   cpVect center, cpVect expected, cpFloat depth, int axisOnly)
+{
+	int failures = 0;
+	for (int swap = 0; swap < 2; swap++) {
+		cpBodySetPosition(body, center);
+		cpShapeCacheBB(circle);
+		cpContactPointSet hit = swap ? cpShapesCollide(segment, circle) : cpShapesCollide(circle, segment);
+		if (depth == 0) {
+			failures += (hit.count != 0);
+			continue;
+		}
+		cpVect normal = swap ? cpvneg(hit.normal) : hit.normal;
+		cpFloat alignment = cpvdot(normal, expected);
+		if (axisOnly)
+			alignment = cpfabs(alignment);
+		if (hit.count != 1 || !(alignment > 1 - 1e-6) ||
+			!(cpfabs(cpvlengthsq(normal) - 1) < 1e-6)) {
+			failures++;
+			continue;
+		}
+		cpFloat gap = cpvdot(cpvsub(hit.points[0].pointB, hit.points[0].pointA), hit.normal);
+		failures += !(cpfabs(gap + depth) < 1e-6);
+		failures += !(cpfabs(hit.points[0].distance - gap) < 1e-6);
+		cpBodySetPosition(body, cpvsub(center, cpvmult(normal, depth + .0001)));
+		cpShapeCacheBB(circle);
+		failures += (cpShapesCollide(circle, segment).count != 0);
+	}
+	return failures;
+}
+
+static int circle_capsule_centerline(void)
+{
+	cpBody *a = cpBodyNew(1, 1), *b = cpBodyNew(1, 1);
+	cpShape *circle = cpCircleShapeNew(a, .65, cpvzero);
+	const cpFloat offsets[] = {.35, .25}, heights[] = {0, .001, -.001};
+	int failures = 0;
+	for (int reverse = 0; reverse < 2; reverse++) {
+		cpFloat end = reverse ? -.75 : .75;
+		cpShape *segment = cpSegmentShapeNew(b, cpv(-end, 0), cpv(end, 0), .3);
+		for (int rotation = 0; rotation < 2; rotation++) {
+			cpFloat angle = rotation ? .61 : 0;
+			cpBodySetAngle(b, angle);
+			for (int i = 0; i < 2; i++) {
+				cpBodySetPosition(b, world(cpv(offsets[i], 0), angle, cpvzero));
+				cpShapeCacheBB(segment);
+				for (int j = 0; j < 3; j++) {
+					cpVect center = world(cpv(0, heights[j]), angle, cpvzero);
+					cpVect normal = world(cpv(0, heights[j] < 0 ? 1 : -1), angle, cpvzero);
+					failures += circle_capsule_case(circle, segment, a, center, normal,
+												   .95 - cpfabs(heights[j]), j == 0);
+				}
+			}
+		}
+		cpShapeFree(segment);
+	}
+
+	cpBodySetAngle(b, 0);
+	cpBodySetPosition(b, cpvzero);
+	// Use binary-exact radii and positions for the endcap tangency check.
+	cpShapeFree(circle);
+	circle = cpCircleShapeNew(a, .5, cpvzero);
+	cpShape *segment = cpSegmentShapeNew(b, cpv(-1, 0), cpv(1, 0), .25);
+	cpShapeCacheBB(segment);
+	failures += circle_capsule_case(circle, segment, a, cpv(1.5, 0), cpv(-1, 0), .25, 0);
+	failures += circle_capsule_case(circle, segment, a, cpv(1, 0), cpv(0, -1), .75, 0);
+	failures += circle_capsule_case(circle, segment, a, cpv(1.75, 0), cpv(-1, 0), 0, 0);
+	failures += circle_capsule_case(circle, segment, a, cpv(0, .75), cpv(0, -1), 0, 0);
+	cpSegmentShapeSetNeighbors(segment, cpv(-2, 0), cpv(2, 0));
+	failures += circle_capsule_case(circle, segment, a, cpv(1.5, 0), cpv(-1, 0), 0, 0);
+	cpShapeFree(segment);
+
+	segment = cpSegmentShapeNew(b, cpvzero, cpvzero, .25);
+	cpShapeCacheBB(segment);
+	failures += circle_capsule_case(circle, segment, a, cpv(.5, 0), cpv(-1, 0), .25, 0);
+	failures += circle_capsule_case(circle, segment, a, cpvzero, cpv(1, 0), .75, 1);
+	cpShapeFree(segment);
+	cpShapeFree(circle);
+	cpBodyFree(a);
+	cpBodyFree(b);
+	printf("circle/capsule centerline, endcaps and point core: %d failures\n", failures);
+	return failures;
+}
+
 int main(void)
 {
-	int failures = static_probes() + dynamics() + geometry_audit() + degenerates() +
+	int failures = circle_capsule_centerline() + static_probes() + dynamics() + geometry_audit() + degenerates() +
 				   overlap_queries() + persistence() + transformed_manifolds_and_neighbors() +
 				   precision_fixture();
 	if (failures) {

@@ -24,221 +24,6 @@
 // See https://github.com/slembcke/Chipmunk2D/issues/221 for the change of license
 // and http://chipmunk2d.net/legal.php for more information on previous licenses.
 
-#include <stdlib.h>
-#include <stdio.h>
-
-//TODO: Move all the thread stuff to another file
-
-//#include <sys/param.h >
-
-#ifdef __APPLE__
-#include <sys/sysctl.h>
-#endif
-
-#ifndef _WIN32
-#include <pthread.h>
-#elif defined(__MINGW32__)
-#include <pthread.h>
-#else
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-
-#include <process.h> // _beginthreadex
-#include <windows.h>
-
-#ifndef ETIMEDOUT
-#define ETIMEDOUT 1
-#endif
-
-// Simple pthread implementation for Windows
-// Made from scratch to avoid the LGPL licence from pthread-win32
-enum {
-	SIGNAL = 0,
-	BROADCAST = 1,
-	MAX_EVENTS = 2
-};
-
-typedef HANDLE pthread_t;
-typedef struct
-{
-	// Based on http://www.cs.wustl.edu/~schmidt/win32-cv-1.html since Windows has no condition variable until NT6
-	UINT waiters_count;
-	// Count of the number of waiters.
-
-	CRITICAL_SECTION waiters_count_lock;
-	// Serialize access to <waiters_count_>.
-
-	HANDLE events[MAX_EVENTS];
-} pthread_cond_t;
-typedef CRITICAL_SECTION pthread_mutex_t;
-
-typedef struct {} pthread_condattr_t; // Dummy;
-
-int pthread_cond_destroy(pthread_cond_t* cv)
-{
-	CloseHandle(cv->events[BROADCAST]);
-	CloseHandle(cv->events[SIGNAL]);
-
-	DeleteCriticalSection(&cv->waiters_count_lock);
-
-	return 0;
-}
-
-int pthread_cond_init(pthread_cond_t* cv, const pthread_condattr_t* attr)
-{
-	// Initialize the count to 0.
-	cv->waiters_count = 0;
-
-	// Create an auto-reset event.
-	cv->events[SIGNAL] = CreateEvent(NULL,  // no security
-	                                 FALSE, // auto-reset event
-	                                 FALSE, // non-signaled initially
-	                                 NULL); // unnamed
-
-	// Create a manual-reset event.
-	cv->events[BROADCAST] = CreateEvent(NULL,  // no security
-	                                    TRUE,  // manual-reset
-	                                    FALSE, // non-signaled initially
-	                                    NULL); // unnamed
-
-	InitializeCriticalSection(&cv->waiters_count_lock);
-
-	return 0;
-}
-
-int pthread_cond_broadcast(pthread_cond_t *cv)
-{
-	// Avoid race conditions.
-	EnterCriticalSection(&cv->waiters_count_lock);
-	int have_waiters = cv->waiters_count > 0;
-	LeaveCriticalSection(&cv->waiters_count_lock);
-
-	if (have_waiters)
-		SetEvent(cv->events[BROADCAST]);
-
-	return 0;
-}
-
-int pthread_cond_signal(pthread_cond_t* cv)
-{
-	// Avoid race conditions.
-	EnterCriticalSection(&cv->waiters_count_lock);
-	int have_waiters = cv->waiters_count > 0;
-	LeaveCriticalSection(&cv->waiters_count_lock);
-
-	if (have_waiters)
-		SetEvent(cv->events[SIGNAL]);
-
-	return 0;
-}
-
-int pthread_cond_wait(pthread_cond_t* cv, pthread_mutex_t* external_mutex)
-{
-	// Avoid race conditions.
-	EnterCriticalSection(&cv->waiters_count_lock);
-	cv->waiters_count++;
-	LeaveCriticalSection(&cv->waiters_count_lock);
-
-	// It's ok to release the <external_mutex> here since Win32
-	// manual-reset events maintain state when used with
-	// <SetEvent>.  This avoids the "lost wakeup" bug...
-	LeaveCriticalSection(external_mutex);
-
-	// Wait for either event to become signaled due to <pthread_cond_signal>
-	// being called or <pthread_cond_broadcast> being called.
-	int result = WaitForMultipleObjects(2, cv->events, FALSE, INFINITE);
-
-	EnterCriticalSection(&cv->waiters_count_lock);
-	cv->waiters_count--;
-	int last_waiter =
-		result == WAIT_OBJECT_0 + BROADCAST
-		&& cv->waiters_count == 0;
-	LeaveCriticalSection(&cv->waiters_count_lock);
-
-	// Some thread called <pthread_cond_broadcast>.
-	if (last_waiter)
-		// We're the last waiter to be notified or to stop waiting, so
-		// reset the manual event. 
-		ResetEvent(cv->events[BROADCAST]);
-
-	// Reacquire the <external_mutex>.
-	EnterCriticalSection(external_mutex);
-
-	return result == WAIT_TIMEOUT ? ETIMEDOUT : 0;
-}
-
-typedef struct {} pthread_mutexattr_t; //< Dummy
-
-int pthread_mutex_init(pthread_mutex_t* mutex, const pthread_mutexattr_t* attr)
-{
-	InitializeCriticalSection(mutex);
-	return 0;
-}
-
-int pthread_mutex_destroy(pthread_mutex_t* mutex)
-{
-	DeleteCriticalSection(mutex);
-	return 0;
-}
-
-int pthread_mutex_lock(pthread_mutex_t* mutex)
-{
-	EnterCriticalSection(mutex);
-	return 0;
-}
-
-int pthread_mutex_unlock(pthread_mutex_t* mutex)
-{
-	LeaveCriticalSection(mutex);
-	return 0;
-}
-
-typedef struct {} pthread_attr_t;
-
-typedef struct
-{
-	void *(*start_routine) (void *);
-	void* arg;
-} pthread_internal_thread;
-
-unsigned int __stdcall ThreadProc(void* userdata)
-{
-	pthread_internal_thread* ud = (pthread_internal_thread*) userdata;
-	ud->start_routine(ud->arg);
-
-	free(ud);
-
-	return 0;
-}
-
-int pthread_create(pthread_t* thread, const pthread_attr_t* attr, void *(*start_routine) (void *), void *arg)
-{
-	pthread_internal_thread* ud = (pthread_internal_thread*) malloc(sizeof(pthread_internal_thread));
-	ud->start_routine = start_routine;
-	ud->arg = arg;
-
-	*thread = (HANDLE) (_beginthreadex(NULL, 0, &ThreadProc, ud, 0, NULL));
-	if (!*thread)
-		return 1;
-
-	return 0;
-}
-
-int pthread_join(pthread_t thread, void **value_ptr)
-{
-	WaitForSingleObject(thread, INFINITE);
-	CloseHandle(thread);
-
-	return 0;
-}
-
-#endif
-
 #include "chipmunk/chipmunk_private.h"
 #include "chipmunk/cpHastySpace.h"
 
@@ -403,104 +188,16 @@ cpArbiterApplyImpulse_NEON(cpArbiter *arb)
 
 #endif
 
-//MARK: PThreads
-
-// Right now using more than 2 threads probably wont help your performance any.
-// If you are using a ridiculous number of iterations it could help though.
-#define MAX_THREADS 2
-
-struct ThreadContext {
-	pthread_t thread;
-	cpHastySpace *space;
-	unsigned long thread_num;
-};
-
-typedef	void (*cpHastySpaceWorkFunction)(cpSpace *space, unsigned long worker, unsigned long worker_count);
-
-struct cpHastySpace {
-	cpSpace space;
-	
-	// Number of worker threads (including the main thread)
-	unsigned long num_threads;
-	
-	// Number of worker threads currently executing. (also including the main thread)
-	unsigned long num_working;
-	
-	// Number of constraints (plus contacts) that must exist per step to start the worker threads.
-	unsigned long constraint_count_threshold;
-	
-	pthread_mutex_t mutex;
-	pthread_cond_t cond_work, cond_resume;
-	
-	// Work function to invoke.
-	cpHastySpaceWorkFunction work;
-	
-	struct ThreadContext workers[MAX_THREADS - 1];
-};
-
-static void *
-WorkerThreadLoop(struct ThreadContext *context)
-{
-	cpHastySpace *hasty = context->space;
-	
-	unsigned long thread = context->thread_num;
-	unsigned long num_threads = hasty->num_threads;
-	
-	for(;;){
-		pthread_mutex_lock(&hasty->mutex); {
-			if(--hasty->num_working == 0){
-				pthread_cond_signal(&hasty->cond_resume);
-			}
-			
-			pthread_cond_wait(&hasty->cond_work, &hasty->mutex);
-		} pthread_mutex_unlock(&hasty->mutex);
-		
-		cpHastySpaceWorkFunction func = hasty->work;
-		if(func){
-			hasty->work(&hasty->space, thread, num_threads);
-		} else {
-			break;
-		}
-	}
-	
-	return NULL;
-}
-
 static void
-RunWorkers(cpHastySpace *hasty, cpHastySpaceWorkFunction func)
-{
-	hasty->num_working = hasty->num_threads - 1;
-	hasty->work = func;
-	
-	if(hasty->num_working > 0){
-		pthread_mutex_lock(&hasty->mutex); {
-			pthread_cond_broadcast(&hasty->cond_work);
-		} pthread_mutex_unlock(&hasty->mutex);
-		
-		func((cpSpace *)hasty, 0, hasty->num_threads);
-			
-		pthread_mutex_lock(&hasty->mutex); {
-			if(hasty->num_working > 0){
-				pthread_cond_wait(&hasty->cond_resume, &hasty->mutex);
-			}
-		} pthread_mutex_unlock(&hasty->mutex);
-	} else {
-		func((cpSpace *)hasty, 0, hasty->num_threads);
-	}
-	
-	hasty->work = NULL;
-}
-
-static void
-Solver(cpSpace *space, unsigned long worker, unsigned long worker_count)
+Solver(cpSpace *space)
 {
 	cpArray *constraints = space->constraints;
 	cpArray *arbiters = space->arbiters;
 	
 	cpFloat dt = space->curr_dt;
-	unsigned long iterations = (space->iterations + worker_count - 1)/worker_count;
+	int iterations = space->iterations;
 	
-	for(unsigned long i=0; i<iterations; i++){
+	for(int i=0; i<iterations; i++){
 		for(int j=0; j<arbiters->num; j++){
 			cpArbiter *arb = (cpArbiter *)arbiters->arr[j];
 			#ifdef __ARM_NEON__
@@ -517,100 +214,31 @@ Solver(cpSpace *space, unsigned long worker, unsigned long worker_count)
 	}
 }
 
-//MARK: Thread Management Functions
-
-static void
-HaltThreads(cpHastySpace *hasty)
-{
-	pthread_mutex_t *mutex = &hasty->mutex;
-	pthread_mutex_lock(mutex); {
-		hasty->work = NULL; // NULL work function means break and exit
-		pthread_cond_broadcast(&hasty->cond_work);
-	} pthread_mutex_unlock(mutex);
-	
-	for(unsigned long i=0; i<(hasty->num_threads-1); i++){
-		pthread_join(hasty->workers[i].thread, NULL);
-	}
-}
-
+// Keep the public thread-count API, but do not create or dispatch helpers.
+// The legacy workers raced on shared bodies, contacts, and constraints (#72).
 void
 cpHastySpaceSetThreads(cpSpace *space, unsigned long threads)
 {
-#if TARGET_IPHONE_SIMULATOR == 1
-	// Individual values appear to be written non-atomically when compiled as debug for the simulator.
-	// No idea why, so threads are disabled.
-	threads = 1;
-#endif	
-	
-	cpHastySpace *hasty = (cpHastySpace *)space;
-	HaltThreads(hasty);
-	
-#ifdef __APPLE__
-	if(threads == 0){
-		size_t size = sizeof(threads);
-		sysctlbyname("hw.ncpu", &threads, &size, NULL, 0);
-	}
-#else
-	if(threads == 0) threads = 1;
-#endif
-	
-	hasty->num_threads = (threads < MAX_THREADS ? threads : MAX_THREADS);
-	hasty->num_working = hasty->num_threads - 1;
-	
-	// Create the worker threads and wait for them to signal ready.
-	if(hasty->num_working > 0){
-		pthread_mutex_lock(&hasty->mutex);
-		for(unsigned long i=0; i<(hasty->num_threads-1); i++){
-			hasty->workers[i].space = hasty;
-			hasty->workers[i].thread_num = i + 1;
-			
-			pthread_create(&hasty->workers[i].thread, NULL, (void*(*)(void*))WorkerThreadLoop, &hasty->workers[i]);
-		}
-		
-		pthread_cond_wait(&hasty->cond_resume, &hasty->mutex);
-		pthread_mutex_unlock(&hasty->mutex);
-	}
+	(void)space;
+	(void)threads;
 }
 
 unsigned long
 cpHastySpaceGetThreads(cpSpace *space)
 {
-	return ((cpHastySpace *)space)->num_threads;
+	(void)space;
+	return 1;
 }
-
-//MARK: Overriden cpSpace Functions.
 
 cpSpace *
 cpHastySpaceNew(void)
 {
-	cpHastySpace *hasty = (cpHastySpace *)cpcalloc(1, sizeof(cpHastySpace));
-	cpSpaceInit((cpSpace *)hasty);
-	
-	pthread_mutex_init(&hasty->mutex, NULL);
-	pthread_cond_init(&hasty->cond_work, NULL);
-	pthread_cond_init(&hasty->cond_resume, NULL);
-	
-	// TODO magic number, should test this more thoroughly.
-	hasty->constraint_count_threshold = 50;
-	
-	// Default to 1 thread for determinism.
-	hasty->num_threads = 1;
-	cpHastySpaceSetThreads((cpSpace *)hasty, 1);
-
-	return (cpSpace *)hasty;
+	return cpSpaceNew();
 }
 
 void
 cpHastySpaceFree(cpSpace *space)
 {
-	cpHastySpace *hasty = (cpHastySpace *)space;
-	
-	HaltThreads(hasty);
-	
-	pthread_mutex_destroy(&hasty->mutex);
-	pthread_cond_destroy(&hasty->cond_work);
-	pthread_cond_destroy(&hasty->cond_resume);
-	
 	cpSpaceFree(space);
 }
 
@@ -705,13 +333,8 @@ cpHastySpaceStep(cpSpace *space, cpFloat dt)
 			constraint->klass->applyCachedImpulse(constraint, dt_coef);
 		}
 		
-		// Run the impulse solver.
-		cpHastySpace *hasty = (cpHastySpace *)space;
-		if((unsigned long)(arbiters->num + constraints->num) > hasty->constraint_count_threshold){
-			RunWorkers(hasty, Solver);
-		} else {
-			Solver(space, 0, 1);
-		}
+		// Run all iterations on the caller in the original serial order.
+		Solver(space);
 		
 		// Run the constraint post-solve callbacks
 		for(int i=0; i<constraints->num; i++){

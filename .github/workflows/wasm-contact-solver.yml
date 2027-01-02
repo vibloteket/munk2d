@@ -2,7 +2,7 @@ name: Wasm contact solver
 
 on:
   push:
-    branches: [master]
+    branches: [master, maintenance/2.4, release/2.4.3]
     paths: ['src/**', 'include/**', 'tests/**', 'benchmarks/**', 'CMakeLists.txt', '.github/workflows/wasm-contact-solver.yml']
   pull_request:
     paths: ['src/**', 'include/**', 'tests/**', 'benchmarks/**', 'CMakeLists.txt', '.github/workflows/wasm-contact-solver.yml']
