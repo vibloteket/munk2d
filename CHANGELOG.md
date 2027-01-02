@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+## 2.4.3 (2027-01-02)
+
+### Fixed
+
+- Use a perpendicular normal for circles overlapping a capsule centerline
+  rather than deriving the direction from a floating-point residual (#74).
+- Preserve negative penetration distances in both argument orders for
+  `cpShapesCollide()` and space shape queries (#75).
+- Prevent concurrent writes to solver state by disabling HastySpace solver
+  helpers. HastySpace still steps normally, but requested thread counts are
+  ignored and `cpHastySpaceGetThreads()` always returns 1 (#73).
+
+### Compatibility
+
+- Public C signatures and the shared-library ABI major are unchanged. Existing
+  single-participant HastySpace stepping is unchanged. Contact fixes may change
+  trajectories in affected scenes; revalidate replay and lockstep workloads.
+- This maintenance release does not include the simulation-island rewrite.
+
 ## 2.4.2 (released 2026-12-27)
 
 ### Fixed
